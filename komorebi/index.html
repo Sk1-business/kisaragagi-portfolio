@@ -77,8 +77,8 @@
     const TAU = Math.PI * 2;
     const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     const PENTA = [523, 587, 659, 784, 880, 988, 1174];
-    const FOG = 0.02;
-    const FOG_COLOR = new THREE.Color(0xc3c6ae);
+    const FOG = 0.016;
+    const FOG_COLOR = new THREE.Color(0xb7c3a6);
 
     const view = document.getElementById("view");
     const hud = document.getElementById("hud");
@@ -355,7 +355,7 @@
       draw(c.getContext("2d"), w, h);
       const t = new THREE.CanvasTexture(c);
       t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace;
-      t.anisotropy = 8;
+      t.anisotropy = 16;
       t.needsUpdate = true;
       return t;
     }
@@ -456,11 +456,11 @@
     }, false);
 
     const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 2));
     renderer.setSize(innerWidth, innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.22;
+    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor(FOG_COLOR, 1);
@@ -513,26 +513,29 @@
     sun.shadow.camera.right = sun.shadow.camera.top = 18;
     sun.shadow.bias = -0.00025;
     sun.shadow.normalBias = 0.045;
-    sun.shadow.radius = 1.6;
+    sun.shadow.radius = 0.45;
     scene.add(sun);
     scene.add(sun.target);
-    scene.add(new THREE.HemisphereLight(0xd7e4ce, 0x5c4636, 0.95));
-    scene.add(new THREE.AmbientLight(0xfff6ea, 0.38));
+    scene.add(new THREE.HemisphereLight(0xe7f2d6, 0x6a5840, 1.35));
+    scene.add(new THREE.AmbientLight(0xfff3e2, 0.55));
+    const fill = new THREE.DirectionalLight(0xc9d8b4, 1.25);
+    fill.position.set(-28, 14, -18);
+    scene.add(fill);
 
     const photoTex = new THREE.TextureLoader().load("tex/floor.jpg");
     photoTex.colorSpace = THREE.SRGBColorSpace;
     photoTex.wrapS = photoTex.wrapT = THREE.RepeatWrapping;
-    photoTex.anisotropy = 8;
+    photoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     photoTex.repeat.set((WORLD + 40) / 2.35, (WORLD + 40) / 2.35);
     const floorN = new THREE.TextureLoader().load("tex/floor_n.jpg");
     floorN.colorSpace = THREE.LinearSRGBColorSpace;
     floorN.wrapS = floorN.wrapT = THREE.RepeatWrapping;
-    floorN.anisotropy = 8;
+    floorN.anisotropy = renderer.capabilities.getMaxAnisotropy();
     floorN.repeat.copy(photoTex.repeat);
     const groundMat = new THREE.MeshStandardMaterial({
       map: photoTex,
       normalMap: floorN,
-      normalScale: new THREE.Vector2(1.25, 1.25),
+      normalScale: new THREE.Vector2(1.65, 1.65),
       roughness: 0.94,
       metalness: 0.0
     });
@@ -548,7 +551,7 @@
       );
       shader.fragmentShader = "varying vec3 vWorld;\nuniform sampler2D maskMap;\nuniform sampler2D mossMap;\nuniform float time;\nuniform float uWorld;\n" + shader.fragmentShader.replace(
         "#include <map_fragment>",
-        "#include <map_fragment>\n { vec2 guv = clamp(vWorld.xz / uWorld, 0.0, 1.0); vec4 mk = texture2D(maskMap, guv); vec4 moss = texture2D(mossMap, guv); float rip = sin(vWorld.x * 3.1 + time * 1.3) * sin(vWorld.z * 2.7 - time * 1.05); vec3 waterC = vec3(0.04, 0.09, 0.075) + vec3(0.02, 0.03, 0.018) * rip; diffuseColor.rgb = mix(diffuseColor.rgb, waterC, smoothstep(0.42, 0.92, mk.g) * 0.8); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 1.12, 0.66), moss.r * 0.55); diffuseColor.rgb += vec3(0.18, 0.12, 0.04) * mk.b * (0.35 + 0.12 * sin(time * 0.7)); }"
+        "#include <map_fragment>\n { vec2 guv = clamp(vWorld.xz / uWorld, 0.0, 1.0); vec4 mk = texture2D(maskMap, guv); vec4 moss = texture2D(mossMap, guv); float rip = sin(vWorld.x * 3.1 + time * 1.3) * sin(vWorld.z * 2.7 - time * 1.05); vec3 waterC = vec3(0.04, 0.09, 0.075) + vec3(0.02, 0.03, 0.018) * rip; diffuseColor.rgb = mix(diffuseColor.rgb, waterC, smoothstep(0.42, 0.92, mk.g) * 0.8); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 1.12, 0.66), moss.r * 0.55); diffuseColor.rgb += vec3(0.22, 0.16, 0.05) * mk.b * (0.45 + 0.12 * sin(time * 0.7)); vec2 dp = vWorld.xz * 0.38; vec2 di = floor(dp); vec2 df = dp - di; df = df * df * (3.0 - 2.0 * df); float h00 = fract(sin(dot(di, vec2(127.1, 311.7))) * 43758.5); float h10 = fract(sin(dot(di + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5); float h01 = fract(sin(dot(di + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5); float h11 = fract(sin(dot(di + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5); float pool = mix(mix(h00, h10, df.x), mix(h01, h11, df.x), df.y); diffuseColor.rgb *= mix(vec3(0.78, 0.84, 0.68), vec3(1.08, 1.12, 0.96), smoothstep(0.34, 0.72, pool)); }"
       );
     };
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD + 40, WORLD + 40), groundMat);
@@ -584,28 +587,28 @@
       return geo;
     }
     const trunkGeos = [
-      buildTrunk({ top: 0.5, bottom: 1, rings: 7, sides: 8, flare: 0.7, bend: 0.16, twist: 0.5, wobble: 0.1, lobes: 3 }),
-      buildTrunk({ top: 0.88, bottom: 1, rings: 5, sides: 6, flare: 0.12, bend: -0.22, twist: -1.1, wobble: 0.14, lobes: 2 }),
-      buildTrunk({ top: 0.32, bottom: 1, rings: 8, sides: 9, flare: 1.05, bend: 0.08, twist: 1.5, wobble: 0.06, lobes: 5 }),
-      buildTrunk({ top: 0.66, bottom: 0.92, rings: 6, sides: 5, flare: 0.35, bend: 0.34, twist: 0.25, wobble: 0.18, lobes: 2 }),
-      buildTrunk({ top: 0.58, bottom: 1.08, rings: 7, sides: 11, flare: 0.45, bend: -0.1, twist: -0.4, wobble: 0.11, lobes: 4 }),
-      buildTrunk({ top: 0.42, bottom: 1, rings: 6, sides: 7, flare: 1.25, bend: 0.2, twist: 0.85, wobble: 0.08, lobes: 3 })
+      buildTrunk({ top: 0.5, bottom: 1, rings: 14, sides: 16, flare: 0.7, bend: 0.16, twist: 0.5, wobble: 0.1, lobes: 3 }),
+      buildTrunk({ top: 0.88, bottom: 1, rings: 12, sides: 14, flare: 0.12, bend: -0.22, twist: -1.1, wobble: 0.14, lobes: 2 }),
+      buildTrunk({ top: 0.32, bottom: 1, rings: 16, sides: 18, flare: 1.05, bend: 0.08, twist: 1.5, wobble: 0.06, lobes: 5 }),
+      buildTrunk({ top: 0.66, bottom: 0.92, rings: 12, sides: 12, flare: 0.35, bend: 0.34, twist: 0.25, wobble: 0.18, lobes: 2 }),
+      buildTrunk({ top: 0.58, bottom: 1.08, rings: 14, sides: 16, flare: 0.45, bend: -0.1, twist: -0.4, wobble: 0.11, lobes: 4 }),
+      buildTrunk({ top: 0.42, bottom: 1, rings: 14, sides: 16, flare: 1.25, bend: 0.2, twist: 0.85, wobble: 0.08, lobes: 3 })
     ];
     const trunkGeo = trunkGeos[2];
     const barkN = new THREE.TextureLoader().load("tex/bark_n.jpg");
     barkN.colorSpace = THREE.LinearSRGBColorSpace;
     barkN.wrapS = barkN.wrapT = THREE.RepeatWrapping;
     barkN.repeat.set(2, 4);
-    barkN.anisotropy = 8;
+    barkN.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const trunkMat = new THREE.MeshStandardMaterial({
       map: barkTex, normalMap: barkN, normalScale: new THREE.Vector2(0.9, 0.9),
-      roughness: 0.86, metalness: 0.0, color: 0xffffff, emissive: 0x2c2016, emissiveIntensity: 0.22
+      roughness: 0.86, metalness: 0.0, color: 0xffffff, emissive: 0x3d2e22, emissiveIntensity: 0.38
     });
     new THREE.TextureLoader().load("tex/bark.jpg", (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(2, 4);
-      t.anisotropy = 8;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
       trunkMat.map = t;
       trunkMat.needsUpdate = true;
     });
@@ -627,14 +630,17 @@
     const leafGeo = new THREE.PlaneGeometry(1, 1);
     const leafMat = new THREE.MeshStandardMaterial({
       alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.62, metalness: 0.0,
-      color: 0xc6ee78, emissive: 0x1f5a16, emissiveIntensity: 0.55
+      color: 0xffffff, emissive: 0x143810, emissiveIntensity: 0.18
     });
     leafMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = { value: 0 };
       leafMat.userData.shader = shader;
-      shader.vertexShader = "uniform float uTime;\n" + shader.vertexShader.replace(
+      shader.vertexShader = "attribute vec2 iUv;\nuniform float uTime;\n" + shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\n transformed.x += sin(uTime * 1.15 + position.y * 4.0) * 0.012;\n transformed.z += cos(uTime * 0.9 + position.x * 3.0) * 0.008;"
+        "#include <begin_vertex>\n transformed.x += sin(uTime * 1.15 + position.y * 4.0 + iUv.x * 6.0) * 0.02;\n transformed.z += cos(uTime * 0.9 + position.x * 3.0) * 0.014;"
+      ).replace(
+        "#include <uv_vertex>",
+        "#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = uv * 0.5 + iUv;\n#endif\n#ifdef USE_ALPHAMAP\n vAlphaMapUv = uv * 0.5 + iUv;\n#endif"
       );
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <normal_fragment_begin>",
@@ -642,31 +648,66 @@
       );
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\n { vec3 sL = normalize(vec3(0.62, 0.72, 0.28)); float backLit = clamp(dot(-normal, sL), 0.0, 1.0); totalEmissiveRadiance += diffuseColor.rgb * backLit * backLit * 0.85; }"
+        "#include <emissivemap_fragment>\n { vec3 sL = normalize(vec3(0.62, 0.72, 0.28)); float backLit = clamp(dot(-normal, sL), 0.0, 1.0); totalEmissiveRadiance += diffuseColor.rgb * backLit * backLit * 0.35; }"
       );
     };
-    let leafReady = 0;
-    function markLeaf() {
-      leafReady += 1;
-      if (leafReady < 2) return;
-      leafMesh.visible = true;
-      shrubMesh.visible = true;
+    let colorImg = null, alphaImg = null;
+    let showLeaves = () => {};
+    function cutLeaf(img, alpha, slot) {
+      const tw = img.width / 3, th = img.height / 2;
+      const sx = (slot % 3) * tw, sy = ((slot / 3) | 0) * th;
+      const c = document.createElement("canvas");
+      c.width = tw; c.height = th;
+      const g = c.getContext("2d");
+      g.drawImage(img, sx, sy, tw, th, 0, 0, tw, th);
+      const mask = document.createElement("canvas");
+      mask.width = tw; mask.height = th;
+      mask.getContext("2d").drawImage(alpha, sx, sy, tw, th, 0, 0, tw, th);
+      const pix = g.getImageData(0, 0, tw, th);
+      const mp = mask.getContext("2d").getImageData(0, 0, tw, th).data;
+      for (let i = 0; i < pix.data.length; i += 4) pix.data[i + 3] = mp[i];
+      g.putImageData(pix, 0, 0);
+      return c;
     }
-    new THREE.TextureLoader().load("tex/leaf_color.jpg", (t) => {
+    function buildClusters(img, alpha) {
+      const leaves = [];
+      for (let s = 0; s < 6; s++) leaves.push(cutLeaf(img, alpha, s));
+      const atlas = document.createElement("canvas");
+      atlas.width = atlas.height = 1024;
+      const g = atlas.getContext("2d");
+      for (let q = 0; q < 4; q++) {
+        const ox = (q % 2) * 512, oy = ((q / 2) | 0) * 512;
+        for (let n = 0; n < 26; n++) {
+          const leaf = leaves[(hash2(q * 5 + n, n + 2) * 6) | 0];
+          const s = 78 + hash2(n + q, q + 3) * 128;
+          g.save();
+          g.translate(ox + 36 + hash2(q, n + 1) * 430, oy + 28 + hash2(n, q + 6) * 440);
+          g.rotate(hash2(n + 8, q) * TAU);
+          g.drawImage(leaf, -s * 0.5, -s * 0.55, s, s * 1.1);
+          g.restore();
+        }
+      }
+      const t = new THREE.CanvasTexture(atlas);
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
-      leafMat.map = t;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      t.needsUpdate = true;
+      return t;
+    }
+    function markLeaf() {
+      if (!colorImg || !alphaImg) return;
+      leafMat.map = buildClusters(colorImg, alphaImg);
+      leafMat.alphaMap = null;
+      leafMat.alphaTest = 0.18;
       leafMat.needsUpdate = true;
-      markLeaf();
-    });
-    new THREE.TextureLoader().load("tex/leaf_opacity.jpg", (t) => {
-      t.anisotropy = 8;
-      leafMat.alphaMap = t;
-      leafMat.needsUpdate = true;
-      markLeaf();
-    });
-    const LEAF_N = 18;
+      showLeaves();
+    }
+    new THREE.TextureLoader().load("tex/leaf_color.jpg", (t) => { colorImg = t.image; markLeaf(); });
+    new THREE.TextureLoader().load("tex/leaf_opacity.jpg", (t) => { alphaImg = t.image; markLeaf(); });
+    const PUFF = 5;
+    const PUFFS = 4;
+    const LEAF_N = PUFF * PUFFS;
     const leafCount = treeSpecs.length * LEAF_N;
+    const leafUv = new Float32Array(leafCount * 2);
     const leafMesh = new THREE.InstancedMesh(leafGeo, leafMat, leafCount);
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadeTex, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending });
     const shadowMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), shadowMat, treeSpecs.length);
@@ -696,28 +737,39 @@
         branchMesh.setColorAt(branchI, barkCol);
         branchI++;
       }
-      for (let k = 0; k < LEAF_N; k++) {
-        const ang = t.rot + k * 2.399963;
-        const u = hash2(i * 3 + k, k + 11);
-        const rise = t.kind === 1 ? 0.58 + Math.pow(u, 0.65) * 0.4 : 0.5 + u * 0.46;
-        const rad = (t.kind === 1 ? 0.25 + (1.0 - u) * 2.35 : 0.35 + hash2(k, i + 3) * 2.15);
-        const sc = (t.kind === 1 ? 2.65 : 3.05) * (0.78 + hash2(k + 2, i) * 0.4);
-        const ly = t.h * rise;
-        const lx = t.x + Math.cos(ang) * rad;
-        const lz = t.z + Math.sin(ang) * rad;
-        dummy.position.set(lx, ly, lz);
-        dummy.up.set(0, 1, 0);
-        if (k % 3 === 0) dummy.rotation.set(-1.2 + (hash2(k, i) - 0.5) * 0.4, ang, (hash2(i, k) - 0.5) * 0.5);
-        else {
-          dummy.lookAt(t.x, ly * 0.9, t.z);
-          dummy.rotateZ((hash2(k, i) - 0.5) * 0.9);
+      for (let p = 0; p < PUFFS; p++) {
+        const high = p < 4;
+        const pu = hash2(i * 5 + p, p + 3);
+        const rise = high ? 0.74 + pu * 0.3 : 0.5 + pu * 0.16;
+        const pang = t.rot + p * 2.513274;
+        const prad = (high ? 1.15 : 0.7) + hash2(p + 1, i) * (t.kind === 1 ? 1.9 : 2.35);
+        const cx = t.x + Math.cos(pang) * prad;
+        const cy = t.h * rise;
+        const cz = t.z + Math.sin(pang) * prad;
+        for (let k = 0; k < PUFF; k++) {
+          const idx = p * PUFF + k;
+          const a = t.rot + k * 0.9 + p * 1.7;
+          const j = 0.12 + hash2(i + k, p + 6) * (high ? 0.72 : 0.4);
+          const ly = cy + (hash2(k + 2, i + p) - 0.5) * (high ? 0.7 : 0.35);
+          dummy.position.set(cx + Math.cos(a) * j, ly, cz + Math.sin(a) * j);
+          if (k % 3 === 0) dummy.rotation.set(-1.25 + (hash2(k, i) - 0.5) * 0.35, a, (hash2(i, k) - 0.5) * 0.4);
+          else dummy.rotation.set((k % 4) * 0.55, a + hash2(p, k) * 1.2, (hash2(i, k + p) - 0.5) * 0.7);
+          const sc = (high ? 1.85 : 1.2) * (0.78 + hash2(k + 2, i) * 0.4);
+          dummy.scale.set(sc * (k % 3 === 0 ? 1.35 : 1.02), sc * 1.15, 1);
+          dummy.updateMatrix();
+          leafMesh.setMatrixAt(i * LEAF_N + idx, dummy.matrix);
+          const slot = (hash2(i * 3 + k, p + 9) * 4) | 0;
+          const idx2 = (i * LEAF_N + idx) * 2;
+          leafUv[idx2] = (slot % 2) * 0.5;
+          leafUv[idx2 + 1] = ((slot / 2) | 0) * 0.5;
+          const sunlit = high ? 0.92 + (rise - 0.74) * 0.7 : 0.62;
+          const warm = hash2(i + k, p + 4);
+          leafMesh.setColorAt(i * LEAF_N + idx, new THREE.Color(
+            sunlit * (0.5 + warm * 0.34),
+            sunlit * (0.9 + (1 - warm) * 0.18),
+            sunlit * (0.18 + warm * 0.12)
+          ));
         }
-        dummy.scale.set(sc * 1.15, sc, 1);
-        dummy.updateMatrix();
-        leafMesh.setMatrixAt(i * LEAF_N + k, dummy.matrix);
-        const warm = hash2(i + 2, k + 4);
-        const shade = 0.85 + rise * 0.2;
-        leafMesh.setColorAt(i * LEAF_N + k, new THREE.Color(shade * (0.42 + warm * 0.28), shade * (0.78 + (1 - warm) * 0.22), shade * (0.18 + warm * 0.12)));
       }
       dummy.position.set(t.x, 0.03, t.z);
       dummy.rotation.set(-Math.PI / 2, 0, t.rot);
@@ -733,13 +785,93 @@
     branchMesh.count = branchI;
     branchMesh.instanceMatrix.needsUpdate = true;
     if (branchMesh.instanceColor) branchMesh.instanceColor.needsUpdate = true;
+    leafGeo.setAttribute("iUv", new THREE.InstancedBufferAttribute(leafUv, 2));
     leafMesh.instanceMatrix.needsUpdate = true;
     if (leafMesh.instanceColor) leafMesh.instanceColor.needsUpdate = true;
     shadowMesh.instanceMatrix.needsUpdate = true;
     leafMesh.frustumCulled = false;
-    leafMesh.visible = true;
+    leafMesh.visible = false;
     scene.add(leafMesh);
+    const canopySpots = [];
+    for (let y = 1; y < SIZE - 1; y++) for (let x = 1; x < SIZE - 1; x++) {
+      if (map[y][x] === 1) continue;
+      const wx = (x + 0.5) * CELL, wz = (y + 0.5) * CELL;
+      if ((wx - startX) ** 2 + (wz - startZ) ** 2 < 22) continue;
+      for (let k = 0; k < 4; k++) {
+        canopySpots.push({
+          x: wx + (hash2(x * 3 + k, y) - 0.5) * CELL * 0.85,
+          z: wz + (hash2(y + k, x * 2) - 0.5) * CELL * 0.85,
+          y: 3.9 + hash2(x + k, y + 4) * 2.3,
+          rot: hash2(k, x + y) * TAU,
+          s: 3.3 + hash2(y, k + x) * 1.5,
+          slot: (hash2(x + k, y * 3) * 4) | 0
+        });
+      }
+    }
+    const canopyGeo = new THREE.PlaneGeometry(1, 1);
+    const canopyUv = new Float32Array(Math.max(2, canopySpots.length * 2));
+    canopySpots.forEach((c, i) => {
+      canopyUv[i * 2] = (c.slot % 2) * 0.5;
+      canopyUv[i * 2 + 1] = ((c.slot / 2) | 0) * 0.5;
+    });
+    canopyGeo.setAttribute("iUv", new THREE.InstancedBufferAttribute(canopyUv, 2));
+    const canopyMesh = new THREE.InstancedMesh(canopyGeo, leafMat, Math.max(1, canopySpots.length));
+    canopySpots.forEach((c, i) => {
+      dummy.position.set(c.x, c.y, c.z);
+      dummy.rotation.set(-1.2 + (hash2(i, 2) - 0.5) * 0.45, c.rot, (hash2(i, 5) - 0.5) * 0.55);
+      dummy.scale.set(c.s * 1.4, c.s * 1.15, 1);
+      dummy.updateMatrix();
+      canopyMesh.setMatrixAt(i, dummy.matrix);
+      const lit = 0.82 + hash2(i, 8) * 0.28;
+      canopyMesh.setColorAt(i, new THREE.Color(lit * 0.58, lit, lit * 0.26));
+    });
+    canopyMesh.instanceMatrix.needsUpdate = true;
+    if (canopyMesh.instanceColor) canopyMesh.instanceColor.needsUpdate = true;
+    canopyMesh.frustumCulled = false;
+    canopyMesh.visible = false;
+    if (canopySpots.length) scene.add(canopyMesh);
+    showLeaves = () => {
+      leafMesh.visible = true;
+      shrubMesh.visible = true;
+      canopyMesh.visible = true;
+    };
+    if (leafMat.map) showLeaves();
 
+    const fernTex = canvasTex(512, 512, (g) => {
+      g.clearRect(0, 0, 512, 512);
+      function frond(ox, oy, ang, len, n) {
+        g.save();
+        g.translate(ox, oy);
+        g.rotate(ang);
+        g.strokeStyle = "#234016";
+        g.lineWidth = 2.4;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -len);
+        g.stroke();
+        for (let i = 0; i < n; i++) {
+          const t = i / n;
+          const y = -len * (0.06 + t * 0.9);
+          const w = 16 + (1 - t) * 34;
+          const side = i % 2 ? 1 : -1;
+          g.fillStyle = t < 0.25 ? "#1a3d14" : t < 0.65 ? "#3f7a2c" : "#8ec85a";
+          g.beginPath();
+          g.ellipse(side * w * 0.42, y, w * 0.52, 6.5, side * 0.55, 0, TAU);
+          g.fill();
+        }
+        g.restore();
+      }
+      frond(256, 490, -0.08, 430, 22);
+      frond(168, 470, -0.62, 300, 16);
+      frond(350, 478, 0.48, 280, 15);
+    }, true);
+    const fernMat = new THREE.MeshStandardMaterial({
+      map: fernTex, alphaTest: 0.18, side: THREE.DoubleSide, roughness: 0.68,
+      color: 0xd8f09a, emissive: 0x163c10, emissiveIntensity: 0.45
+    });
+    const fernGeo = new THREE.PlaneGeometry(1.15, 1.7);
+    fernGeo.translate(0, 0.85, 0);
+    const fernList = [];
     const grassGeo = new THREE.PlaneGeometry(0.7, 0.95);
     grassGeo.translate(0, 0.48, 0);
     const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.86, color: 0xc5d49a });
@@ -756,6 +888,11 @@
         const sx = (x + 0.15 + hash2(y, x) * 0.7) * CELL;
         const sz = (y + 0.15 + hash2(x + 2, y) * 0.7) * CELL;
         if ((sx - startX) ** 2 + (sz - startZ) ** 2 > 36) shrubList.push({ x: sx, z: sz, rot: hash2(x, y) * TAU, s: 1.3 + hash2(y, x + 6) * 1.1 });
+      }
+      if (hash2(x + 7, y + 13) > (wall ? 0.28 : 0.84)) {
+        const fx = (x + 0.12 + hash2(y + 3, x) * 0.76) * CELL;
+        const fz = (y + 0.12 + hash2(x + 5, y) * 0.76) * CELL;
+        if ((fx - startX) ** 2 + (fz - startZ) ** 2 > 16) fernList.push({ x: fx, z: fz, rot: hash2(x + 1, y) * TAU, s: 0.85 + hash2(y, x + 9) * 1.15 });
       }
     }
     const grassMesh = new THREE.InstancedMesh(grassGeo, grassMat, Math.max(1, grassList.length * 2));
@@ -787,6 +924,19 @@
     shrubMesh.frustumCulled = false;
     shrubMesh.visible = false;
     if (shrubList.length) scene.add(shrubMesh);
+    const fernMesh = new THREE.InstancedMesh(fernGeo, fernMat, Math.max(1, fernList.length * 3));
+    fernList.forEach((g, i) => {
+      for (let k = 0; k < 3; k++) {
+        dummy.position.set(g.x, 0, g.z);
+        dummy.rotation.set((hash2(i, k) - 0.5) * 0.25, g.rot + k * 1.05, 0);
+        dummy.scale.set(g.s, g.s * (0.9 + k * 0.08), 1);
+        dummy.updateMatrix();
+        fernMesh.setMatrixAt(i * 3 + k, dummy.matrix);
+      }
+    });
+    fernMesh.instanceMatrix.needsUpdate = true;
+    fernMesh.frustumCulled = false;
+    if (fernList.length) scene.add(fernMesh);
 
     const rockGeo = new THREE.DodecahedronGeometry(0.28, 0);
     const rockMat = new THREE.MeshStandardMaterial({ color: 0x73685c, roughness: 1 });
