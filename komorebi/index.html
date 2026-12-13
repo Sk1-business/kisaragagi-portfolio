@@ -273,10 +273,18 @@
     const startX = 1.5 * CELL, startZ = 1.5 * CELL;
     function addTree(x, z, kind, scale) {
       if ((x - startX) ** 2 + (z - startZ) ** 2 < 49) return;
-      const h = (kind === 1 ? 13.2 : 8.6) * (0.72 + hash2(x * 10, z * 10) * 0.48) * scale;
-      const r = (kind === 1 ? 0.62 : 0.74) * (0.9 + hash2(z, x) * 0.25);
-      trunks.push({ x, z, r: Math.max(0.72, r) });
-      treeSpecs.push({ x, z, h, kind, lean: (hash2(x, z) - 0.5) * 0.08, rot: hash2(x + 3, z + 5) * TAU });
+      const h = (kind === 1 ? 12.4 : 7.8) * (0.55 + hash2(x * 10, z * 10) * 0.9) * scale;
+      const sx = (0.38 + hash2(z + 2, x) * 0.95) * (kind === 1 ? 0.82 : 1);
+      const sz = (0.38 + hash2(x + 8, z + 1) * 0.95) * (kind === 1 ? 0.82 : 1);
+      trunks.push({ x, z, r: Math.max(0.46, Math.max(sx, sz) * 0.7) });
+      treeSpecs.push({
+        x, z, h, kind,
+        lean: (hash2(x, z) - 0.5) * 0.5,
+        rot: hash2(x + 3, z + 5) * TAU,
+        variant: (hash2(x * 13 + 1, z * 7 + 3) * 6) | 0,
+        sx, sz,
+        tint: hash2(x + 1, z + 4)
+      });
     }
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
       if (map[y][x] === 1) {
@@ -557,8 +565,33 @@
     scene.add(foot);
 
 
-    const trunkGeo = new THREE.CylinderGeometry(0.8, 1, 1, 14, 1);
-    trunkGeo.translate(0, 0.5, 0);
+    function buildTrunk(opt) {
+      const geo = new THREE.CylinderGeometry(opt.top, opt.bottom, 1, opt.sides, opt.rings, false);
+      geo.translate(0, 0.5, 0);
+      const pos = geo.attributes.position;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        const y = THREE.MathUtils.clamp(v.y, 0, 1);
+        const flare = 1 + opt.flare * Math.pow(1 - y, 2.4);
+        const bend = Math.sin(y * Math.PI) * opt.bend;
+        const ang = Math.atan2(v.z, v.x) + y * opt.twist;
+        const wob = 1 + opt.wobble * Math.sin(ang * opt.lobes + y * 9.0);
+        const rad = Math.max(0.05, Math.hypot(v.x, v.z) * flare * wob);
+        pos.setXYZ(i, Math.cos(ang) * rad + bend, v.y, Math.sin(ang) * rad + bend * 0.45);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+    const trunkGeos = [
+      buildTrunk({ top: 0.5, bottom: 1, rings: 7, sides: 8, flare: 0.7, bend: 0.16, twist: 0.5, wobble: 0.1, lobes: 3 }),
+      buildTrunk({ top: 0.88, bottom: 1, rings: 5, sides: 6, flare: 0.12, bend: -0.22, twist: -1.1, wobble: 0.14, lobes: 2 }),
+      buildTrunk({ top: 0.32, bottom: 1, rings: 8, sides: 9, flare: 1.05, bend: 0.08, twist: 1.5, wobble: 0.06, lobes: 5 }),
+      buildTrunk({ top: 0.66, bottom: 0.92, rings: 6, sides: 5, flare: 0.35, bend: 0.34, twist: 0.25, wobble: 0.18, lobes: 2 }),
+      buildTrunk({ top: 0.58, bottom: 1.08, rings: 7, sides: 11, flare: 0.45, bend: -0.1, twist: -0.4, wobble: 0.11, lobes: 4 }),
+      buildTrunk({ top: 0.42, bottom: 1, rings: 6, sides: 7, flare: 1.25, bend: 0.2, twist: 0.85, wobble: 0.08, lobes: 3 })
+    ];
+    const trunkGeo = trunkGeos[2];
     const barkN = new THREE.TextureLoader().load("tex/bark_n.jpg");
     barkN.colorSpace = THREE.LinearSRGBColorSpace;
     barkN.wrapS = barkN.wrapT = THREE.RepeatWrapping;
@@ -576,11 +609,25 @@
       trunkMat.map = t;
       trunkMat.needsUpdate = true;
     });
-    const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, treeSpecs.length);
+    const trunkMeshes = trunkGeos.map((g) => {
+      const m = new THREE.InstancedMesh(g, trunkMat, treeSpecs.length);
+      m.count = 0;
+      m.castShadow = m.receiveShadow = true;
+      m.frustumCulled = false;
+      scene.add(m);
+      return m;
+    });
+    const trunkCounts = trunkMeshes.map(() => 0);
+    const branchGeo = buildTrunk({ top: 0.35, bottom: 1, rings: 3, sides: 5, flare: 0.2, bend: 0.42, twist: 0.6, wobble: 0.12, lobes: 2 });
+    const branchMesh = new THREE.InstancedMesh(branchGeo, trunkMat, treeSpecs.length * 2);
+    branchMesh.count = 0;
+    branchMesh.frustumCulled = false;
+    scene.add(branchMesh);
+    let branchI = 0;
     const leafGeo = new THREE.PlaneGeometry(1, 1);
     const leafMat = new THREE.MeshStandardMaterial({
-      alphaTest: 0.48, side: THREE.DoubleSide, roughness: 0.58, metalness: 0.0,
-      color: 0xffffff, emissive: 0x14300e, emissiveIntensity: 0.22
+      alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.62, metalness: 0.0,
+      color: 0xc6ee78, emissive: 0x1f5a16, emissiveIntensity: 0.55
     });
     leafMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = { value: 0 };
@@ -627,16 +674,28 @@
     const dummy = new THREE.Object3D();
     const leafTint = [];
     treeSpecs.forEach((t, i) => {
+      const mesh = trunkMeshes[t.variant];
+      const idx = trunkCounts[t.variant]++;
       dummy.position.set(t.x, 0, t.z);
-      dummy.rotation.set(0, t.rot, t.lean);
-      dummy.scale.set(t.kind === 1 ? 0.2 : 0.28, t.h, t.kind === 1 ? 0.2 : 0.28);
+      dummy.rotation.set(t.lean * 0.65, t.rot, t.lean);
+      dummy.scale.set(t.sx, t.h, t.sz);
       dummy.updateMatrix();
-      trunkMesh.setMatrixAt(i, dummy.matrix);
-      const tint = t.kind === 1 ? 0.94 : 1;
-      trunkMesh.setColorAt(i, new THREE.Color(tint, tint * 0.96, tint * 0.88));
-      dummy.scale.set(t.kind === 1 ? 0.82 : 0.98, t.h, t.kind === 1 ? 0.82 : 0.98);
-      dummy.updateMatrix();
-      trunkMesh.setMatrixAt(i, dummy.matrix);
+      mesh.setMatrixAt(idx, dummy.matrix);
+      const barkCol = new THREE.Color().setHSL(0.03 + t.tint * 0.1, 0.18 + hash2(i, 6) * 0.45, 0.42 + hash2(i, 8) * 0.28);
+      mesh.setColorAt(idx, barkCol);
+      for (let b = 0; b < 2; b++) {
+        if (hash2(i + 3, b + 20) < 0.34) continue;
+        const ang = t.rot + b * 2.2 + hash2(b, i);
+        const hgt = t.h * (0.32 + hash2(i + b, 5) * 0.38);
+        dummy.position.set(t.x + Math.cos(ang) * t.sx * 0.25, hgt, t.z + Math.sin(ang) * t.sz * 0.25);
+        dummy.rotation.set(0.55 + hash2(i, b + 2) * 0.9, ang, (hash2(b + 4, i) - 0.5) * 0.8);
+        const br = 0.16 + hash2(i + 4, b) * 0.28;
+        dummy.scale.set(br, t.h * (0.16 + hash2(b + 2, i) * 0.28), br * (0.7 + hash2(i, b) * 0.6));
+        dummy.updateMatrix();
+        branchMesh.setMatrixAt(branchI, dummy.matrix);
+        branchMesh.setColorAt(branchI, barkCol);
+        branchI++;
+      }
       for (let k = 0; k < LEAF_N; k++) {
         const ang = t.rot + k * 2.399963;
         const u = hash2(i * 3 + k, k + 11);
@@ -657,8 +716,8 @@
         dummy.updateMatrix();
         leafMesh.setMatrixAt(i * LEAF_N + k, dummy.matrix);
         const warm = hash2(i + 2, k + 4);
-        const shade = 0.62 + rise * 0.45;
-        leafMesh.setColorAt(i * LEAF_N + k, new THREE.Color(shade * (0.82 + warm * 0.22), shade * (0.92 + (1 - warm) * 0.1), shade * 0.62));
+        const shade = 0.85 + rise * 0.2;
+        leafMesh.setColorAt(i * LEAF_N + k, new THREE.Color(shade * (0.42 + warm * 0.28), shade * (0.78 + (1 - warm) * 0.22), shade * (0.18 + warm * 0.12)));
       }
       dummy.position.set(t.x, 0.03, t.z);
       dummy.rotation.set(-Math.PI / 2, 0, t.rot);
@@ -666,17 +725,20 @@
       dummy.updateMatrix();
       shadowMesh.setMatrixAt(i, dummy.matrix);
     });
-    trunkMesh.instanceMatrix.needsUpdate = true;
-    if (trunkMesh.instanceColor) trunkMesh.instanceColor.needsUpdate = true;
+    trunkMeshes.forEach((m, i) => {
+      m.count = trunkCounts[i];
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    });
+    branchMesh.count = branchI;
+    branchMesh.instanceMatrix.needsUpdate = true;
+    if (branchMesh.instanceColor) branchMesh.instanceColor.needsUpdate = true;
     leafMesh.instanceMatrix.needsUpdate = true;
     if (leafMesh.instanceColor) leafMesh.instanceColor.needsUpdate = true;
     shadowMesh.instanceMatrix.needsUpdate = true;
-    trunkMesh.castShadow = true;
-    trunkMesh.receiveShadow = true;
-    trunkMesh.frustumCulled = false;
     leafMesh.frustumCulled = false;
     leafMesh.visible = true;
-    scene.add(trunkMesh, leafMesh);
+    scene.add(leafMesh);
 
     const grassGeo = new THREE.PlaneGeometry(0.7, 0.95);
     grassGeo.translate(0, 0.48, 0);
