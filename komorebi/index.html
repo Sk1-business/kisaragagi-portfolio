@@ -272,7 +272,7 @@
     const treeSpecs = [];
     const startX = 1.5 * CELL, startZ = 1.5 * CELL;
     function addTree(x, z, kind, scale) {
-      if ((x - startX) ** 2 + (z - startZ) ** 2 < 16) return;
+      if ((x - startX) ** 2 + (z - startZ) ** 2 < 49) return;
       const h = (kind === 1 ? 13.2 : 8.6) * (0.72 + hash2(x * 10, z * 10) * 0.48) * scale;
       const r = (kind === 1 ? 0.62 : 0.74) * (0.9 + hash2(z, x) * 0.25);
       trunks.push({ x, z, r: Math.max(0.72, r) });
@@ -677,7 +677,9 @@
       let wall = false;
       for (let d = 0; d < 4; d++) if (map[y + DIRS[d][1]][x + DIRS[d][0]] === 1) wall = true;
       if (wall && hash2(x + 4, y + 11) > 0.38) {
-        shrubList.push({ x: (x + 0.15 + hash2(y, x) * 0.7) * CELL, z: (y + 0.15 + hash2(x + 2, y) * 0.7) * CELL, rot: hash2(x, y) * TAU, s: 1.3 + hash2(y, x + 6) * 1.1 });
+        const sx = (x + 0.15 + hash2(y, x) * 0.7) * CELL;
+        const sz = (y + 0.15 + hash2(x + 2, y) * 0.7) * CELL;
+        if ((sx - startX) ** 2 + (sz - startZ) ** 2 > 36) shrubList.push({ x: sx, z: sz, rot: hash2(x, y) * TAU, s: 1.3 + hash2(y, x + 6) * 1.1 });
       }
     }
     const grassMesh = new THREE.InstancedMesh(grassGeo, grassMat, Math.max(1, grassList.length * 2));
