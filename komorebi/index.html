@@ -629,26 +629,31 @@
     let branchI = 0;
     const leafGeo = new THREE.PlaneGeometry(1, 1);
     const leafMat = new THREE.MeshStandardMaterial({
-      alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.62, metalness: 0.0,
-      color: 0xffffff, emissive: 0x143810, emissiveIntensity: 0.18
+      alphaTest: 0.2, side: THREE.DoubleSide, roughness: 0.78, metalness: 0.0,
+      color: 0xffffff, emissive: 0x10280c, emissiveIntensity: 0.12
     });
     leafMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = { value: 0 };
       leafMat.userData.shader = shader;
-      shader.vertexShader = "attribute vec2 iUv;\nuniform float uTime;\n" + shader.vertexShader.replace(
+      shader.vertexShader = "attribute vec2 iUv;\nuniform float uTime;\nvarying float vLeafUp;\n" + shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\n transformed.x += sin(uTime * 1.15 + position.y * 4.0 + iUv.x * 6.0) * 0.02;\n transformed.z += cos(uTime * 0.9 + position.x * 3.0) * 0.014;"
+        "#include <begin_vertex>\n transformed.x += sin(uTime * 1.15 + position.y * 4.0 + iUv.x * 6.0) * 0.028;\n transformed.z += cos(uTime * 0.9 + position.x * 3.0) * 0.02;"
       ).replace(
         "#include <uv_vertex>",
         "#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = uv * 0.5 + iUv;\n#endif\n#ifdef USE_ALPHAMAP\n vAlphaMapUv = uv * 0.5 + iUv;\n#endif"
+      ).replace(
+        "#include <normal_vertex>",
+        "#include <normal_vertex>\n { vec3 iN = objectNormal;\n#ifdef USE_INSTANCING\n iN = mat3(instanceMatrix) * objectNormal;\n#endif\n vLeafUp = normalize(iN).y; }"
       );
-      shader.fragmentShader = shader.fragmentShader.replace(
+      shader.fragmentShader = "varying float vLeafUp;\n" + shader.fragmentShader.replace(
         "#include <normal_fragment_begin>",
         "#include <normal_fragment_begin>\n if (!gl_FrontFacing) normal = -normal;"
-      );
-      shader.fragmentShader = shader.fragmentShader.replace(
+      ).replace(
+        "#include <map_fragment>",
+        "#include <map_fragment>\n diffuseColor.rgb *= mix(vec3(0.84, 0.9, 0.74), vec3(1.0, 1.02, 0.92), clamp(vLeafUp * 0.5 + 0.5, 0.0, 1.0));"
+      ).replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\n { vec3 sL = normalize(vec3(0.62, 0.72, 0.28)); float backLit = clamp(dot(-normal, sL), 0.0, 1.0); totalEmissiveRadiance += diffuseColor.rgb * backLit * backLit * 0.35; }"
+        "#include <emissivemap_fragment>\n { vec3 sL = normalize(vec3(0.62, 0.72, 0.28)); float backLit = clamp(dot(-normal, sL), 0.0, 1.0); totalEmissiveRadiance += diffuseColor.rgb * backLit * backLit * 0.22; }"
       );
     };
     let colorImg = null, alphaImg = null;
@@ -672,18 +677,32 @@
     function buildClusters(img, alpha) {
       const leaves = [];
       for (let s = 0; s < 6; s++) leaves.push(cutLeaf(img, alpha, s));
+      const tintC = document.createElement("canvas");
+      tintC.width = 256; tintC.height = 280;
+      const tg = tintC.getContext("2d");
       const atlas = document.createElement("canvas");
-      atlas.width = atlas.height = 1024;
+      atlas.width = atlas.height = 2048;
       const g = atlas.getContext("2d");
+      const tints = ["rgba(210,220,90,0.07)", "rgba(170,190,50,0.1)", "rgba(30,60,12,0.14)", "rgba(16,40,8,0.18)"];
       for (let q = 0; q < 4; q++) {
-        const ox = (q % 2) * 512, oy = ((q / 2) | 0) * 512;
-        for (let n = 0; n < 26; n++) {
+        const ox = (q % 2) * 1024, oy = ((q / 2) | 0) * 1024;
+        const nLeaf = 58;
+        for (let n = 0; n < nLeaf; n++) {
           const leaf = leaves[(hash2(q * 5 + n, n + 2) * 6) | 0];
-          const s = 78 + hash2(n + q, q + 3) * 128;
+          const ang = hash2(n + 8, q) * TAU;
+          const rad = Math.pow(hash2(q + 3, n + 1), 0.62) * 500;
+          const s = (n < 18 ? 210 : 130) + hash2(n + q, q + 3) * 150;
+          tg.setTransform(1, 0, 0, 1, 0, 0);
+          tg.globalCompositeOperation = "source-over";
+          tg.clearRect(0, 0, 256, 280);
+          tg.drawImage(leaf, 0, 0, 256, 280);
+          tg.globalCompositeOperation = "source-atop";
+          tg.fillStyle = tints[q];
+          tg.fillRect(0, 0, 256, 280);
           g.save();
-          g.translate(ox + 36 + hash2(q, n + 1) * 430, oy + 28 + hash2(n, q + 6) * 440);
-          g.rotate(hash2(n + 8, q) * TAU);
-          g.drawImage(leaf, -s * 0.5, -s * 0.55, s, s * 1.1);
+          g.translate(ox + 512 + Math.cos(ang) * rad, oy + 512 + Math.sin(ang) * rad);
+          g.rotate(hash2(n, q + 9) * TAU);
+          g.drawImage(tintC, -s * 0.5, -s * 0.55, s, s * 1.12);
           g.restore();
         }
       }
@@ -703,8 +722,8 @@
     }
     new THREE.TextureLoader().load("tex/leaf_color.jpg", (t) => { colorImg = t.image; markLeaf(); });
     new THREE.TextureLoader().load("tex/leaf_opacity.jpg", (t) => { alphaImg = t.image; markLeaf(); });
-    const PUFF = 5;
-    const PUFFS = 4;
+    const PUFF = 6;
+    const PUFFS = 6;
     const LEAF_N = PUFF * PUFFS;
     const leafCount = treeSpecs.length * LEAF_N;
     const leafUv = new Float32Array(leafCount * 2);
@@ -738,36 +757,35 @@
         branchI++;
       }
       for (let p = 0; p < PUFFS; p++) {
-        const high = p < 4;
+        const high = p < 5;
         const pu = hash2(i * 5 + p, p + 3);
-        const rise = high ? 0.74 + pu * 0.3 : 0.5 + pu * 0.16;
+        const rise = high ? 0.7 + pu * 0.34 : 0.46 + pu * 0.18;
         const pang = t.rot + p * 2.513274;
-        const prad = (high ? 1.15 : 0.7) + hash2(p + 1, i) * (t.kind === 1 ? 1.9 : 2.35);
+        const prad = (high ? 0.85 : 0.55) + hash2(p + 1, i) * (t.kind === 1 ? 2.15 : 2.55);
         const cx = t.x + Math.cos(pang) * prad;
         const cy = t.h * rise;
         const cz = t.z + Math.sin(pang) * prad;
         for (let k = 0; k < PUFF; k++) {
           const idx = p * PUFF + k;
           const a = t.rot + k * 0.9 + p * 1.7;
-          const j = 0.12 + hash2(i + k, p + 6) * (high ? 0.72 : 0.4);
-          const ly = cy + (hash2(k + 2, i + p) - 0.5) * (high ? 0.7 : 0.35);
+          const j = 0.04 + hash2(i + k, p + 6) * (high ? 0.95 : 0.5);
+          const ly = cy + (hash2(k + 2, i + p) - 0.5) * (high ? 0.95 : 0.4);
           dummy.position.set(cx + Math.cos(a) * j, ly, cz + Math.sin(a) * j);
-          if (k % 3 === 0) dummy.rotation.set(-1.25 + (hash2(k, i) - 0.5) * 0.35, a, (hash2(i, k) - 0.5) * 0.4);
-          else dummy.rotation.set((k % 4) * 0.55, a + hash2(p, k) * 1.2, (hash2(i, k + p) - 0.5) * 0.7);
-          const sc = (high ? 1.85 : 1.2) * (0.78 + hash2(k + 2, i) * 0.4);
-          dummy.scale.set(sc * (k % 3 === 0 ? 1.35 : 1.02), sc * 1.15, 1);
+          dummy.rotation.set(-0.35 - (k % 5) * 0.26 + (hash2(k, i) - 0.5) * 0.2, a + k * 1.05, (hash2(i, k + p) - 0.5) * 0.55);
+          const sc = (high ? 2.05 : 1.25) * (0.84 + hash2(k + 2, i) * 0.32);
+          dummy.scale.set(sc * (k % 2 === 0 ? 1.28 : 1.0), sc * 1.12, 1);
           dummy.updateMatrix();
           leafMesh.setMatrixAt(i * LEAF_N + idx, dummy.matrix);
           const slot = (hash2(i * 3 + k, p + 9) * 4) | 0;
           const idx2 = (i * LEAF_N + idx) * 2;
           leafUv[idx2] = (slot % 2) * 0.5;
           leafUv[idx2 + 1] = ((slot / 2) | 0) * 0.5;
-          const sunlit = high ? 0.92 + (rise - 0.74) * 0.7 : 0.62;
+          const sunlit = high ? 0.82 + (rise - 0.7) * 0.22 : 0.58;
           const warm = hash2(i + k, p + 4);
           leafMesh.setColorAt(i * LEAF_N + idx, new THREE.Color(
-            sunlit * (0.5 + warm * 0.34),
-            sunlit * (0.9 + (1 - warm) * 0.18),
-            sunlit * (0.18 + warm * 0.12)
+            sunlit * (0.84 + warm * 0.16),
+            sunlit * (0.9 + (1 - warm) * 0.1),
+            sunlit * (0.68 + warm * 0.1)
           ));
         }
       }
@@ -797,13 +815,13 @@
       if (map[y][x] === 1) continue;
       const wx = (x + 0.5) * CELL, wz = (y + 0.5) * CELL;
       if ((wx - startX) ** 2 + (wz - startZ) ** 2 < 22) continue;
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < 8; k++) {
         canopySpots.push({
-          x: wx + (hash2(x * 3 + k, y) - 0.5) * CELL * 0.85,
-          z: wz + (hash2(y + k, x * 2) - 0.5) * CELL * 0.85,
-          y: 3.9 + hash2(x + k, y + 4) * 2.3,
-          rot: hash2(k, x + y) * TAU,
-          s: 3.3 + hash2(y, k + x) * 1.5,
+          x: wx + (hash2(x * 3 + k, y) - 0.5) * CELL * 0.9,
+          z: wz + (hash2(y + k, x * 2) - 0.5) * CELL * 0.9,
+          y: 4.2 + hash2(x + k, y + 4) * 4.4,
+          rot: hash2(k, x + y) * TAU + k * 0.7,
+          s: 2.15 + hash2(y, k + x) * 1.35,
           slot: (hash2(x + k, y * 3) * 4) | 0
         });
       }
@@ -818,12 +836,12 @@
     const canopyMesh = new THREE.InstancedMesh(canopyGeo, leafMat, Math.max(1, canopySpots.length));
     canopySpots.forEach((c, i) => {
       dummy.position.set(c.x, c.y, c.z);
-      dummy.rotation.set(-1.2 + (hash2(i, 2) - 0.5) * 0.45, c.rot, (hash2(i, 5) - 0.5) * 0.55);
-      dummy.scale.set(c.s * 1.4, c.s * 1.15, 1);
+      dummy.rotation.set(i % 2 === 0 ? -1.28 + (hash2(i, 2) - 0.5) * 0.3 : -0.45 - hash2(i, 4) * 0.5, c.rot, (hash2(i, 5) - 0.5) * 0.4);
+      dummy.scale.set(c.s * 1.2, c.s, 1);
       dummy.updateMatrix();
       canopyMesh.setMatrixAt(i, dummy.matrix);
-      const lit = 0.82 + hash2(i, 8) * 0.28;
-      canopyMesh.setColorAt(i, new THREE.Color(lit * 0.58, lit, lit * 0.26));
+      const lit = 0.72 + hash2(i, 8) * 0.26;
+      canopyMesh.setColorAt(i, new THREE.Color(lit * 0.88, lit * 0.94, lit * 0.72));
     });
     canopyMesh.instanceMatrix.needsUpdate = true;
     if (canopyMesh.instanceColor) canopyMesh.instanceColor.needsUpdate = true;
