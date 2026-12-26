@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070908" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>息の標本 | 大仏・円相 (Specimen of Breath - Daibutsu Edition)</title>
+  <meta name="description" content="触れて吸って、離して吐く。八息が円相になり、和紙の標本に残ります。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="息の標本 | 大仏・円相" />
+  <meta property="og:description" content="触れて吸って、離して吐く。八息が円相になり、和紙の標本に残ります。" />
+  <meta property="og:url" content="https://sk1-business.github.io/kisaragagi-portfolio/specimen/" />
+  <style>
+    :root {
+      --bg-deep: #070908;
+      --bg-temple: #0d1110;
+      --bronze-dark: #1b2926;
+      --bronze-light: #2e423d;
+      --gold: #d4af37;
+      --gold-soft: #f0d78c;
+      --washi: #f2eee3;
+      --sumi: #1c1b18;
+      --shu: #b83227;
+      --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      --sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: #eae4d3;
+      font-family: var(--serif);
+      touch-action: none;
+    }
+
+    canvas#mainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .fade-screen {
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hidden-soft {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(8px);
+    }
+
+    /* Initial Entry Overlay */
+    #titleScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: auto;
+      background: radial-gradient(circle at 50% 48%, rgba(13, 17, 16, 0.25) 0%, rgba(7, 9, 8, 0.72) 100%);
+    }
+
+    .title-en {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: rgba(212, 175, 55, 0.78);
+      margin: 0 0 12px 0;
+    }
+
+    .title-ja {
+      font-size: clamp(26px, 6vw, 38px);
+      font-weight: 400;
+      letter-spacing: 0.34em;
+      text-indent: 0.34em;
+      color: #f4eee1;
+      margin: 0 0 10px 0;
+      text-shadow: 0 0 32px rgba(212, 175, 55, 0.25);
+    }
+
+    .title-sub {
+      font-size: 13px;
+      letter-spacing: 0.4em;
+      text-indent: 0.4em;
+      color: rgba(240, 215, 140, 0.65);
+      margin: 0 0 42px 0;
+    }
+
+    .pill-btn {
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.32em;
+      text-indent: 0.32em;
+      color: #f4eee1;
+      background: rgba(13, 17, 16, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      border-radius: 999px;
+      padding: 13px 40px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.35s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: rgba(240, 215, 140, 0.85);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.22);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hint-line {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: rgba(234, 228, 211, 0.5);
+      margin-top: 22px;
+    }
+
+    /* Active Session Minimalist HUD */
+    #activeHUD {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 22px;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .hud-title {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: rgba(240, 215, 140, 0.62);
+    }
+
+    .hud-title small {
+      display: block;
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      color: rgba(234, 228, 211, 0.38);
+      margin-top: 3px;
+    }
+
+    .vertical-seal {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      color: rgba(240, 215, 140, 0.85);
+      padding: 10px 6px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(7, 9, 8, 0.38);
+      border-radius: 3px;
+    }
+
+    .hud-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 6px;
+    }
+
+    #breathPrompt {
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-indent: 0.26em;
+      color: rgba(234, 228, 211, 0.56);
+      transition: opacity 0.6s ease;
+    }
+
+    #finishBtn {
+      pointer-events: auto;
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-indent: 0.26em;
+      color: rgba(240, 215, 140, 0.88);
+      background: rgba(13, 17, 16, 0.52);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 999px;
+      padding: 8px 22px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+    }
+
+    #finishBtn:hover {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: rgba(240, 215, 140, 0.8);
+    }
+
+    /* Archival Specimen View */
+    #specimenScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 20px;
+      background: rgba(7, 9, 8, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      pointer-events: auto;
+      overflow-y: auto;
+    }
+
+    .specimen-frame {
+      width: min(86vw, 370px);
+      aspect-ratio: 3 / 4;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--washi);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(212, 175, 55, 0.25);
+    }
+
+    canvas#specimenCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .specimen-actions {
+      display: flex;
+      gap: 12px;
+      width: min(86vw, 370px);
+    }
+
+    .specimen-actions .pill-btn {
+      flex: 1;
+      padding: 12px 10px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+      white-space: nowrap;
+    }
+
+    .pill-btn.primary {
+      background: #e9e2d2;
+      color: #161816;
+      border-color: #e9e2d2;
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold-soft);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live Interactive Temple Canvas -->
+  <canvas id="mainCanvas"></canvas>
+
+  <!-- Entry Overlay -->
+  <div id="titleScreen" class="fade-screen">
+    <p class="title-en">Specimen of Breath — Daibutsu</p>
+    <h1 class="title-ja">息の標本</h1>
+    <p class="title-sub">大仏・円相</p>
+    <button id="startBtn" type="button" class="pill-btn">はじめる</button>
+    <p class="hint-line">イヤホン推奨 ／ 画面に長く触れて、そっと離す</p>
+    <p class="hint-line" style="margin-top: 14px;"><a href="../" style="color: inherit; text-decoration: none; letter-spacing: 0.2em;">作品一覧</a></p>
+  </div>
+
+  <!-- Minimalist Zero-Text Active HUD -->
+  <div id="activeHUD" class="fade-screen hidden-soft">
+    <div class="hud-top">
+      <div class="hud-title">
+        息の標本
+        <small>大仏・円相</small>
+      </div>
+      <div id="sealCounter" class="vertical-seal">一息／八息</div>
+    </div>
+
+    <div class="hud-bottom">
+      <button id="finishBtn" type="button" class="hidden-soft">標本にする</button>
+      <p id="breathPrompt">画面にふれて、息を吸う</p>
+    </div>
+  </div>
+
+  <!-- Archival Washi Specimen Modal -->
+  <div id="specimenScreen" class="fade-screen hidden-soft">
+    <div class="specimen-frame">
+      <canvas id="specimenCanvas" width="1200" height="1600"></canvas>
+    </div>
+    <div class="specimen-actions">
+      <button id="saveBtn" type="button" class="pill-btn primary">保存する (PNG)</button>
+      <button id="restartBtn" type="button" class="pill-btn">もう一度</button>
+    </div>
+  </div>
+
+<script>
+/**
+ * 息の標本 | 大仏・円相 (Specimen of Breath - Daibutsu Edition)
+ * Single-file interactive HTML/Canvas/Web Audio art experience.
+ */
+(() => {
+  // =========================================================================
+  // 1. Mobile-Safe Canvas Sizing (ResizeObserver + Fallback Dimensions)
+  // =========================================================================
+  const canvas = document.getElementById('mainCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let width = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, 390);
+  let height = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, 844);
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    width = Math.max(Math.round(rect.width || 0), window.innerWidth || 0, document.documentElement.clientWidth || 0, 390);
+    height = Math.max(Math.round(rect.height || 0), window.innerHeight || 0, document.documentElement.clientHeight || 0, 844);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(document.documentElement);
+    ro.observe(canvas);
+  }
+  resizeCanvas();
+
+  // =========================================================================
+  // 2. State, Kanji Counters & Incense Smoke Particles
+  // =========================================================================
+  const MAX_BREATHS = 8;
+  const KANJI_NUMS = ['〇', '一', '二', '三', '四', '五', '六', '七', '八'];
+  let phase = 'title'; // 'title' | 'active' | 'specimen'
+
+  let isInhaling = false;
+  let breathStartTime = 0;
+  let totalMovement = 0;
+  let lastX = 0;
+  let lastY = 0;
+  let inhaleEnergy = 0; // 0..1 smooth halo expansion
+  let bellGlow = 0;     // 0..1 flash pulse on bell release
+  let finishScheduled = false;
+
+  const rings = [];
+
+  // Drifting golden incense smoke & ember particles
+  const incenseParticles = Array.from({ length: 58 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.8 + Math.random() * 2.4,
+    vy: 0.008 + Math.random() * 0.016,
+    swayAmp: 0.015 + Math.random() * 0.03,
+    swayFreq: 0.35 + Math.random() * 0.55,
+    phase: Math.random() * Math.PI * 2,
+    isEmber: Math.random() > 0.62
+  }));
+
+  // DOM References
+  const titleScreen = document.getElementById('titleScreen');
+  const activeHUD = document.getElementById('activeHUD');
+  const specimenScreen = document.getElementById('specimenScreen');
+  const sealCounter = document.getElementById('sealCounter');
+  const breathPrompt = document.getElementById('breathPrompt');
+  const startBtn = document.getElementById('startBtn');
+  const finishBtn = document.getElementById('finishBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  function updateSealCounter() {
+    const currentIdx = Math.min(MAX_BREATHS, rings.length + 1);
+    sealCounter.textContent = `${KANJI_NUMS[currentIdx]}息／${KANJI_NUMS[MAX_BREATHS]}息`;
+    if (rings.length >= 3 && !finishScheduled) {
+      finishBtn.classList.remove('hidden-soft');
+    } else {
+      finishBtn.classList.add('hidden-soft');
+    }
+  }
+  updateSealCounter();
+
+  // =========================================================================
+  // 3. Web Audio API: Orin Singing Bowl / Bonshō Bell & Temple Stillness
+  // =========================================================================
+  let audioCtx = null;
+  let masterGain = null;
+  let stillnessFilter = null;
+  let stillnessGain = null;
+  let droneGain = null;
+  let droneFilter = null;
+
+  function initAudio() {
+    try {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.88;
+      masterGain.connect(audioCtx.destination);
+
+      // Soft warm low-pass filtered noise (temple stillness / incense air)
+      const bufSize = audioCtx.sampleRate * 3;
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const w = Math.random() * 2 - 1;
+        out = (lastOut + 0.02 * w) / 1.02;
+        lastOut = out;
+        data[i] = out * 0.85;
+      }
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = buf;
+      noiseSrc.loop = true;
+
+      stillnessFilter = audioCtx.createBiquadFilter();
+      stillnessFilter.type = 'lowpass';
+      stillnessFilter.frequency.value = 180;
+      stillnessFilter.Q.value = 0.7;
+
+      stillnessGain = audioCtx.createGain();
+      stillnessGain.gain.value = 0.06;
+
+      noiseSrc.connect(stillnessFilter);
+      stillnessFilter.connect(stillnessGain);
+      stillnessGain.connect(masterGain);
+      noiseSrc.start();
+
+      // Subtle low bronze temple drone rising gently on inhale
+      droneFilter = audioCtx.createBiquadFilter();
+      droneFilter.type = 'lowpass';
+      droneFilter.frequency.value = 220;
+
+      droneGain = audioCtx.createGain();
+      droneGain.gain.value = 0.008;
+
+      [108.0, 162.0, 216.0].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.065 / (i + 1);
+        osc.connect(g);
+        g.connect(droneFilter);
+        osc.start();
+      });
+      droneFilter.connect(droneGain);
+      droneGain.connect(masterGain);
+    } catch (e) {
+      // Fail silently if blocked
+    }
+  }
+
+  function updateInhaleAudio(energy) {
+    if (!audioCtx || !stillnessGain || !droneGain) return;
+    const now = audioCtx.currentTime;
+    stillnessFilter.frequency.setTargetAtTime(160 + energy * 380, now, 0.25);
+    stillnessGain.gain.setTargetAtTime(0.05 + energy * 0.22, now, 0.22);
+    droneFilter.frequency.setTargetAtTime(200 + energy * 340, now, 0.3);
+    droneGain.gain.setTargetAtTime(0.008 + energy * 0.14, now, 0.3);
+  }
+
+  // Synthesize Japanese Orin (singing bowl) / Bonshō (temple bell) with inharmonic beating overtones
+  function playTempleBell(steadiness, durationSec) {
+    if (!audioCtx || !masterGain) return;
+    try {
+      const now = audioCtx.currentTime;
+      // Deeper bell pitch for longer breaths
+      const baseFreqs = [216.0, 196.0, 174.61, 164.81, 146.83];
+      const f0 = baseFreqs[Math.min(baseFreqs.length - 1, Math.floor((durationSec / 6.0) * baseFreqs.length))];
+
+      // Inharmonic partials characteristic of cast bronze bells, with subtle paired beating oscillators
+      const partials = [
+        { ratio: 1.0,    amp: 0.14,  decay: 6.2, beat: 0.65 },
+        { ratio: 2.756,  amp: 0.075, decay: 4.8, beat: 1.15 },
+        { ratio: 4.07,   amp: 0.045, decay: 3.4, beat: 1.8 },
+        { ratio: 5.404,  amp: 0.025, decay: 2.2, beat: 2.3 }
+      ];
+
+      partials.forEach((p) => {
+        const gainNode = audioCtx.createGain();
+        const peak = p.amp * (0.65 + 0.35 * steadiness);
+        gainNode.gain.setValueAtTime(0.0001, now);
+        gainNode.gain.exponentialRampToValueAtTime(peak, now + 0.022);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+        gainNode.connect(masterGain);
+
+        const oscA = audioCtx.createOscillator();
+        const oscB = audioCtx.createOscillator();
+        oscA.type = 'sine';
+        oscB.type = 'sine';
+        oscA.frequency.setValueAtTime(f0 * p.ratio, now);
+        oscB.frequency.setValueAtTime(f0 * p.ratio + p.beat, now); // gentle beating
+        oscA.connect(gainNode);
+        oscB.connect(gainNode);
+
+        oscA.start(now);
+        oscB.start(now);
+        oscA.stop(now + p.decay + 0.2);
+        oscB.stop(now + p.decay + 0.2);
+      });
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 4. Organic Ensō / Lotus Ripple Ring Generator
+  // =========================================================================
+  function createEnsoRing(durationSec, steadiness) {
+    const numPoints = 128;
+    const baseRadius = Math.min(0.46, 0.2 + Math.min(durationSec, 7) * 0.036);
+    const seed = Math.random() * 1000;
+    const jitter = (1 - steadiness) * 0.12 + 0.008;
+    const gapAngle = 0.06 + (1 - steadiness) * 0.18; // subtle calligraphic Ensō gap
+    const gapStart = Math.random() * Math.PI * 2;
+    const points = [];
+
+    for (let i = 0; i < numPoints; i++) {
+      const a = (i / numPoints) * Math.PI * 2;
+      const w1 = Math.sin(a * 3 + seed) * 0.015;
+      const w2 = Math.cos(a * 5 - seed * 0.6) * 0.01;
+      const wob = (1 - steadiness) * (Math.sin(a * 17 + seed) * 0.55 + Math.cos(a * 23 - seed) * 0.45);
+      points.push({ angle: a, rMod: 1 + w1 + w2 + wob * jitter });
+    }
+
+    return {
+      index: rings.length,
+      duration: durationSec,
+      steadiness,
+      baseRadius,
+      points,
+      gapStart,
+      gapAngle,
+      lineWidth: 1.0 + steadiness * 2.2,
+      birthTime: performance.now()
+    };
+  }
+
+  function traceEnsoPath(targetCtx, ring, cx, cy, maxR, scale = 1, rot = 0) {
+    const rBase = ring.baseRadius * maxR * scale;
+    const pts = ring.points;
+    let started = false;
+    targetCtx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const a = p.angle + rot;
+      // Leave a delicate organic brush gap if steady enough
+      const normDiff = Math.abs(((p.angle - ring.gapStart + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      if (normDiff > Math.PI - ring.gapAngle * 0.5) {
+        started = false;
+        continue;
+      }
+      const r = rBase * p.rMod;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (!started) {
+        targetCtx.moveTo(x, y);
+        started = true;
+      } else {
+        targetCtx.lineTo(x, y);
+      }
+    }
+  }
+
+  // =========================================================================
+  // 5. Daibutsu (Great Buddha) & Lotus Pedestal Vector Renderer
+  // =========================================================================
+  function drawDaibutsuFigure(targetCtx, cx, cy, scale, mode = 'temple', energy = 0, t = 0) {
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(scale, scale);
+
+    const isInk = mode === 'ink';
+
+    // Color palette for either Oxidized Bronze or Sumi-e Ink Wash
+    const bodyGrad = targetCtx.createLinearGradient(-110, -140, 110, 140);
+    if (isInk) {
+      bodyGrad.addColorStop(0, 'rgba(28, 27, 24, 0.92)');
+      bodyGrad.addColorStop(0.55, 'rgba(42, 41, 37, 0.86)');
+      bodyGrad.addColorStop(1, 'rgba(24, 23, 20, 0.95)');
+    } else {
+      bodyGrad.addColorStop(0, '#2e423d');
+      bodyGrad.addColorStop(0.45, '#1b2926');
+      bodyGrad.addColorStop(1, '#111a18');
+    }
+
+    // 1. Lotus Pedestal (蓮華座)
+    const drawLotusPetal = (px, py, pw, ph, rot, alpha) => {
+      targetCtx.save();
+      targetCtx.translate(px, py);
+      targetCtx.rotate(rot);
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -ph);
+      targetCtx.bezierCurveTo(pw, -ph * 0.45, pw * 0.95, ph * 0.4, 0, ph * 0.65);
+      targetCtx.bezierCurveTo(-pw * 0.95, ph * 0.4, -pw, -ph * 0.45, 0, -ph);
+      targetCtx.closePath();
+      targetCtx.fillStyle = isInk ? `rgba(28, 27, 24, ${alpha * 0.72})` : `rgba(27, 41, 38, ${alpha})`;
+      targetCtx.fill();
+      targetCtx.strokeStyle = isInk
+        ? `rgba(182, 146, 58, ${alpha * 0.45})`
+        : `rgba(212, 175, 55, ${alpha * (0.28 + energy * 0.32)})`;
+      targetCtx.lineWidth = 1.1;
+      targetCtx.stroke();
+      targetCtx.restore();
+    };
+
+    // Pedestal base tiers
+    targetCtx.fillStyle = isInk ? 'rgba(28, 27, 24, 0.84)' : '#141f1c';
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 128, 126, 20, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Lower lotus petals ring
+    for (let i = -4; i <= 4; i++) {
+      const a = i * 0.24;
+      drawLotusPetal(Math.sin(a) * 102, 114 + Math.cos(a) * 6, 18, 26, a * 0.5, 0.88 - Math.abs(i) * 0.06);
+    }
+    // Upper lotus petals ring
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.27;
+      drawLotusPetal(Math.sin(a) * 86, 102 + Math.cos(a) * 5, 16, 22, a * 0.35, 0.95 - Math.abs(i) * 0.05);
+    }
+
+    // 2. Seated Cross-Legged Knees & Flowing Robe Drapery (結跏趺坐)
+    targetCtx.fillStyle = bodyGrad;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-108, 92);
+    targetCtx.bezierCurveTo(-112, 54, -84, 34, -52, 26);
+    targetCtx.lineTo(52, 26);
+    targetCtx.bezierCurveTo(84, 34, 112, 54, 108, 92);
+    targetCtx.quadraticCurveTo(0, 114, -108, 92);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Subtle golden rim along upper knees
+    targetCtx.strokeStyle = isInk
+      ? 'rgba(182, 146, 58, 0.3)'
+      : `rgba(240, 215, 140, ${0.22 + energy * 0.35})`;
+    targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-104, 88);
+    targetCtx.bezierCurveTo(-106, 54, -80, 35, -50, 28);
+    targetCtx.moveTo(104, 88);
+    targetCtx.bezierCurveTo(106, 54, 80, 35, 50, 28);
+    targetCtx.stroke();
+
+    // 3. Monumental Shoulders, Torso & Folded Hands (定印)
+    targetCtx.fillStyle = bodyGrad;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-64, 34);
+    targetCtx.bezierCurveTo(-72, -16, -68, -54, -36, -68);
+    targetCtx.lineTo(-18, -76);
+    targetCtx.lineTo(18, -76);
+    targetCtx.lineTo(36, -68);
+    targetCtx.bezierCurveTo(68, -54, 72, -16, 64, 34);
+    targetCtx.quadraticCurveTo(0, 52, -64, 34);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Rim lighting on monumental shoulders
+    targetCtx.strokeStyle = isInk
+      ? 'rgba(182, 146, 58, 0.25)'
+      : `rgba(240, 215, 140, ${0.28 + energy * 0.42})`;
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-62, -14);
+    targetCtx.bezierCurveTo(-64, -50, -34, -67, -18, -74);
+    targetCtx.moveTo(62, -14);
+    targetCtx.bezierCurveTo(64, -50, 34, -67, 18, -74);
+    targetCtx.stroke();
+
+    // Robe V-drapery & subtle meditative hand clasp
+    targetCtx.strokeStyle = isInk ? 'rgba(242, 238, 227, 0.16)' : 'rgba(240, 215, 140, 0.14)';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-24, -64);
+    targetCtx.quadraticCurveTo(0, -10, 24, -64);
+    targetCtx.moveTo(-18, 44);
+    targetCtx.quadraticCurveTo(0, 30, 18, 44);
+    targetCtx.stroke();
+
+    // 4. Serene Elongated Earlobes (耳朶) & Head Silhouette
+    targetCtx.fillStyle = bodyGrad;
+    // Left & right earlobes
+    targetCtx.beginPath();
+    targetCtx.ellipse(-28, -98, 6.2, 21, 0.08, 0, Math.PI * 2);
+    targetCtx.ellipse(28, -98, 6.2, 21, -0.08, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Neck
+    targetCtx.beginPath();
+    targetCtx.rect(-15, -88, 30, 18);
+    targetCtx.fill();
+
+    // Face oval
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, -104, 26, 30, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Topknot / Ushnisha (肉髻)
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, -135, 15, 11, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Rim light on head & ushnisha
+    targetCtx.strokeStyle = isInk
+      ? 'rgba(182, 146, 58, 0.35)'
+      : `rgba(240, 215, 140, ${0.32 + energy * 0.45})`;
+    targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.arc(0, -104, 26, -Math.PI * 0.85, -Math.PI * 0.15);
+    targetCtx.stroke();
+
+    // 5. Stylized Spherical Hair Curls (螺髪 / Rahatsu hint) via soft specular dots
+    const curlRows = [
+      { y: -138, count: 4, spread: 18 },
+      { y: -132, count: 6, spread: 30 },
+      { y: -124, count: 7, spread: 40 }
+    ];
+    curlRows.forEach((row) => {
+      for (let i = 0; i < row.count; i++) {
+        const u = row.count === 1 ? 0 : (i / (row.count - 1)) - 0.5;
+        const hx = u * row.spread;
+        const hy = row.y + Math.abs(u) * 3;
+        targetCtx.fillStyle = isInk
+          ? 'rgba(242, 238, 227, 0.18)'
+          : `rgba(240, 215, 140, ${0.18 + energy * 0.34})`;
+        targetCtx.beginPath();
+        targetCtx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+    });
+
+    // 6. Subtle Meditative Closed Eyes & Urna (白毫)
+    const urnaGlow = 0.45 + 0.55 * Math.sin(t * 1.1) * 0.25 + energy * 0.45;
+    targetCtx.fillStyle = isInk
+      ? 'rgba(184, 50, 39, 0.65)'
+      : `rgba(240, 215, 140, ${Math.min(1, urnaGlow)})`;
+    targetCtx.beginPath();
+    targetCtx.arc(0, -110, 2.1, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Gently curved closed eyelids
+    targetCtx.strokeStyle = isInk ? 'rgba(242, 238, 227, 0.28)' : 'rgba(240, 215, 140, 0.32)';
+    targetCtx.lineWidth = 1.1;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-14, -102);
+    targetCtx.quadraticCurveTo(-8, -99, -3, -102);
+    targetCtx.moveTo(3, -102);
+    targetCtx.quadraticCurveTo(8, -99, 14, -102);
+    targetCtx.stroke();
+
+    targetCtx.restore();
+  }
+
+  // =========================================================================
+  // 6. Touch / Pointer Breath Mechanics
+  // =========================================================================
+  function beginInhale(x, y) {
+    if (phase !== 'active' || finishScheduled) return;
+    initAudio();
+    isInhaling = true;
+    breathStartTime = performance.now();
+    totalMovement = 0;
+    lastX = x;
+    lastY = y;
+    breathPrompt.style.opacity = '0';
+    if (navigator.vibrate) {
+      try { navigator.vibrate(14); } catch (e) {}
+    }
+  }
+
+  function moveInhale(x, y) {
+    if (!isInhaling || phase !== 'active') return;
+    totalMovement += Math.hypot(x - lastX, y - lastY);
+    lastX = x;
+    lastY = y;
+  }
+
+  function endInhale() {
+    if (!isInhaling || phase !== 'active') return;
+    isInhaling = false;
+
+    const elapsedSec = Math.max(0.3, (performance.now() - breathStartTime) / 1000);
+    const durScore = Math.min(1, elapsedSec / 3.8);
+    const movePenalty = Math.min(0.55, totalMovement / (Math.min(width, height) * 0.9));
+    const steadiness = Math.max(0.12, Math.min(1, durScore * 0.8 + 0.22 - movePenalty));
+
+    rings.push(createEnsoRing(elapsedSec, steadiness));
+    bellGlow = 0.85;
+    playTempleBell(steadiness, elapsedSec);
+
+    if (navigator.vibrate) {
+      try { navigator.vibrate(steadiness > 0.6 ? [18, 35, 14] : 14); } catch (e) {}
+    }
+
+    updateSealCounter();
+
+    if (rings.length >= MAX_BREATHS && !finishScheduled) {
+      finishScheduled = true;
+      setTimeout(() => showSpecimen(), 2100);
+    } else {
+      breathPrompt.textContent = 'そっと、次の息へ';
+      breathPrompt.style.opacity = '0.62';
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    beginInhale(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointermove', (e) => moveInhale(e.clientX, e.clientY));
+  window.addEventListener('pointerup', () => endInhale());
+  window.addEventListener('pointercancel', () => endInhale());
+
+  // =========================================================================
+  // 7. Archival Washi Specimen Generator (PNG Downloadable)
+  // =========================================================================
+  const timestampText = (() => {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}  ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  })();
+
+  function renderSpecimenPrint() {
+    const sc = document.getElementById('specimenCanvas');
+    const sctx = sc.getContext('2d');
+    const W = sc.width;
+    const H = sc.height;
+
+    // 1. Warm aged Washi paper background
+    sctx.fillStyle = '#f2eee3';
+    sctx.fillRect(0, 0, W, H);
+
+    // 2. Procedural Washi paper fibers & fine speckles
+    sctx.save();
+    for (let i = 0; i < 650; i++) {
+      const fx = Math.random() * W;
+      const fy = Math.random() * H;
+      const flen = 12 + Math.random() * 38;
+      const ang = Math.random() * Math.PI * 2;
+      sctx.strokeStyle = `rgba(148, 134, 110, ${0.03 + Math.random() * 0.055})`;
+      sctx.lineWidth = 0.8 + Math.random() * 0.9;
+      sctx.beginPath();
+      sctx.moveTo(fx, fy);
+      sctx.lineTo(fx + Math.cos(ang) * flen, fy + Math.sin(ang) * flen);
+      sctx.stroke();
+    }
+    for (let i = 0; i < 3600; i++) {
+      sctx.fillStyle = `rgba(38, 34, 28, ${Math.random() * 0.035})`;
+      sctx.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+    }
+    sctx.restore();
+
+    // Fine scroll border hairline
+    const pad = 64;
+    sctx.strokeStyle = 'rgba(28, 27, 24, 0.16)';
+    sctx.lineWidth = 1.6;
+    sctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+    // 3. Recorded Breath Rings in Sumi-Ink (墨) & Gold-Leaf (金泥) Ensō Circles
+    const cx = W * 0.5;
+    const cy = H * 0.445;
+    const maxR = W * 0.4;
+    const activeRings = rings.length > 0 ? rings : [createEnsoRing(3.6, 0.86)];
+
+    // Subtle concentric gold aureole behind ink Daibutsu
+    sctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+    sctx.lineWidth = 1.4;
+    sctx.beginPath();
+    sctx.arc(cx, cy - 36, 210, 0, Math.PI * 2);
+    sctx.stroke();
+
+    activeRings.forEach((ring, idx) => {
+      const s = ring.steadiness;
+      const scale = 0.72 + (idx / Math.max(1, activeRings.length)) * 0.36;
+      sctx.save();
+      traceEnsoPath(sctx, ring, cx, cy - 20, maxR, scale, idx * 0.35);
+      // Alternate sumi-ink and gold-leaf washes
+      sctx.strokeStyle = idx % 2 === 0
+        ? `rgba(212, 175, 55, ${0.46 + s * 0.45})`
+        : `rgba(28, 27, 24, ${0.38 + s * 0.45})`;
+      sctx.lineWidth = ring.lineWidth * 2.1;
+      sctx.lineCap = 'round';
+      sctx.stroke();
+
+      // Delicate inner echo line
+      traceEnsoPath(sctx, ring, cx, cy - 20, maxR, scale * 1.03, idx * 0.35 + 0.12);
+      sctx.lineWidth = 0.9;
+      sctx.globalAlpha = 0.32;
+      sctx.stroke();
+      sctx.restore();
+    });
+
+    // 4. Ink-Wash (墨絵) Daibutsu Silhouette in the Center
+    drawDaibutsuFigure(sctx, cx, cy + 16, 1.38, 'ink', 0.4, 0);
+
+    // 5. Archival Typography (Vertical title + timestamp)
+    sctx.fillStyle = '#1c1b18';
+    sctx.textAlign = 'center';
+    sctx.font = '400 46px "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif';
+    sctx.fillText('息 の 標 本', cx, H * 0.79);
+
+    sctx.fillStyle = 'rgba(28, 27, 24, 0.62)';
+    sctx.font = '400 22px "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif';
+    sctx.fillText(`大仏・円相  ／  ${KANJI_NUMS[Math.min(MAX_BREATHS, activeRings.length)]}息`, cx, H * 0.835);
+
+    sctx.fillStyle = 'rgba(28, 27, 24, 0.48)';
+    sctx.font = '400 18px "Hiragino Kaku Gothic ProN", system-ui, sans-serif';
+    sctx.textAlign = 'left';
+    sctx.fillText(timestampText, pad + 42, H - pad - 48);
+
+    // 6. Vermilion Red Hanko Seal Stamp (朱印: 息)
+    const stampSize = 68;
+    const sx = W - pad - 42 - stampSize;
+    const sy = H - pad - 34 - stampSize;
+    sctx.save();
+    sctx.strokeStyle = '#b83227';
+    sctx.fillStyle = 'rgba(184, 50, 39, 0.9)';
+    sctx.lineWidth = 4;
+    sctx.strokeRect(sx, sy, stampSize, stampSize);
+    sctx.font = '600 40px "Hiragino Mincho ProN", "Yu Mincho", serif';
+    sctx.textAlign = 'center';
+    sctx.textBaseline = 'middle';
+    sctx.fillText('息', sx + stampSize / 2, sy + stampSize / 2 + 2);
+    sctx.restore();
+  }
+
+  function showSpecimen() {
+    phase = 'specimen';
+    isInhaling = false;
+    activeHUD.classList.add('hidden-soft');
+    renderSpecimenPrint();
+    specimenScreen.classList.remove('hidden-soft');
+  }
+
+  // =========================================================================
+  // 8. UI Event Handlers
+  // =========================================================================
+  startBtn.addEventListener('click', () => {
+    initAudio();
+    phase = 'active';
+    rings.length = 0;
+    finishScheduled = false;
+    updateSealCounter();
+    titleScreen.classList.add('hidden-soft');
+    activeHUD.classList.remove('hidden-soft');
+    breathPrompt.textContent = '画面にふれて、息を吸う';
+    breathPrompt.style.opacity = '0.62';
+  });
+
+  finishBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (phase === 'active') showSpecimen();
+  });
+
+  saveBtn.addEventListener('click', () => {
+    const sc = document.getElementById('specimenCanvas');
+    const a = document.createElement('a');
+    a.download = `specimen_of_breath_daibutsu_${rings.length}.png`;
+    a.href = sc.toDataURL('image/png');
+    a.click();
+  });
+
+  restartBtn.addEventListener('click', () => {
+    rings.length = 0;
+    finishScheduled = false;
+    phase = 'active';
+    updateSealCounter();
+    specimenScreen.classList.add('hidden-soft');
+    activeHUD.classList.remove('hidden-soft');
+    breathPrompt.textContent = '画面にふれて、息を吸う';
+    breathPrompt.style.opacity = '0.62';
+  });
+
+  // =========================================================================
+  // 9. Live Tranquil Temple Render Loop
+  // =========================================================================
+  function renderLoop(now) {
+    if (canvas.width < 10 || canvas.height < 10) resizeCanvas();
+    const t = now * 0.001;
+
+    // 1. Deep tranquil temple interior charcoal-indigo background (#0d1110 -> #070908)
+    const bgGrad = ctx.createRadialGradient(
+      width * 0.5, height * 0.46, 12,
+      width * 0.5, height * 0.48, Math.max(width, height) * 0.72
+    );
+    bgGrad.addColorStop(0, '#131917');
+    bgGrad.addColorStop(0.55, '#0d1110');
+    bgGrad.addColorStop(1, '#070908');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Smoothly track inhale expansion energy
+    const targetEnergy = (phase === 'active' && isInhaling)
+      ? Math.min(1, (now - breathStartTime) / 3800)
+      : 0;
+    inhaleEnergy += (targetEnergy - inhaleEnergy) * (isInhaling ? 0.055 : 0.032);
+    bellGlow *= 0.94;
+    if (phase === 'active') updateInhaleAudio(inhaleEnergy);
+
+    const cx = width * 0.5;
+    const cy = height * 0.51;
+    const figScale = Math.min(width / 360, height / 640) * 1.02;
+    const maxR = Math.min(width, height) * 0.44;
+
+    // 2. Warm candlelight vignette behind the Daibutsu
+    const haloGlowR = (150 + inhaleEnergy * 115 + bellGlow * 65) * figScale;
+    const haloGlow = ctx.createRadialGradient(cx, cy - 32 * figScale, 12, cx, cy - 32 * figScale, haloGlowR);
+    haloGlow.addColorStop(0, `rgba(240, 215, 140, ${0.14 + inhaleEnergy * 0.24 + bellGlow * 0.22})`);
+    haloGlow.addColorStop(0.55, `rgba(212, 175, 55, ${0.06 + inhaleEnergy * 0.1})`);
+    haloGlow.addColorStop(1, 'rgba(7, 9, 8, 0)');
+    ctx.fillStyle = haloGlow;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 32 * figScale, haloGlowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Concentric Gold-Leaf Aureole / Halo (光背・円相)
+    const haloCenterY = cy - 42 * figScale;
+    const baseHaloR = (118 + Math.sin(t * 0.85) * 4 + inhaleEnergy * 52) * figScale;
+    for (let i = 0; i < 4; i++) {
+      const r = baseHaloR + i * 24 * figScale;
+      ctx.strokeStyle = i === 0
+        ? `rgba(240, 215, 140, ${0.34 + inhaleEnergy * 0.4 + bellGlow * 0.25})`
+        : `rgba(212, 175, 55, ${0.18 - i * 0.03 + inhaleEnergy * 0.18})`;
+      ctx.lineWidth = i === 0 ? 1.5 : 0.9;
+      ctx.beginPath();
+      ctx.arc(cx, haloCenterY, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 4. Stamped Permanent Breath Ensō Rings around the Daibutsu
+    rings.forEach((ring, idx) => {
+      const age = Math.min(1, (now - ring.birthTime) / 1400);
+      ctx.save();
+      traceEnsoPath(ctx, ring, cx, haloCenterY, maxR, 0.92 + age * 0.08, idx * 0.18 + t * 0.012);
+      ctx.strokeStyle = idx % 2 === 0
+        ? `rgba(212, 175, 55, ${0.32 + ring.steadiness * 0.42})`
+        : `rgba(240, 215, 140, ${0.22 + ring.steadiness * 0.34})`;
+      ctx.lineWidth = ring.lineWidth;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 5. Monumental Daibutsu (Great Buddha) & Lotus Pedestal
+    drawDaibutsuFigure(ctx, cx, cy + 12 * figScale, figScale, 'temple', inhaleEnergy + bellGlow * 0.5, t);
+
+    // 6. Drifting Golden Incense Smoke & Embers (drawn inward during inhale)
+    incenseParticles.forEach((pt) => {
+      if (isInhaling) {
+        // Gently pull embers inward toward the glowing halo center
+        const tx = 0.5;
+        const ty = (haloCenterY / height);
+        pt.x += (tx - pt.x) * 0.008;
+        pt.y += (ty - pt.y) * 0.008;
+      } else {
+        pt.y -= pt.vy * 0.016;
+        if (pt.y < -0.04) {
+          pt.y = 1.04;
+          pt.x = 0.15 + Math.random() * 0.7;
+        }
+      }
+      const px = (pt.x + Math.sin(t * pt.swayFreq + pt.phase) * pt.swayAmp) * width;
+      const py = pt.y * height;
+      const alpha = (0.14 + 0.2 * Math.sin(t * 1.4 + pt.phase)) * (pt.isEmber ? 1.3 : 0.7);
+      ctx.fillStyle = pt.isEmber
+        ? `rgba(240, 215, 140, ${alpha})`
+        : `rgba(205, 200, 185, ${alpha * 0.55})`;
+      ctx.beginPath();
+      ctx.arc(px, py, pt.r * (pt.isEmber ? 1 : 2.1), 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  requestAnimationFrame(renderLoop);
+})();
+</script>
+</body>
+</html>
