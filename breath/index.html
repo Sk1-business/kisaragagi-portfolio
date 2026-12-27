@@ -72,8 +72,36 @@
       accent-color: #38bdf8;
     }
   </style>
+  <link rel="stylesheet" href="../work-frame.css" />
+  <link rel="stylesheet" href="../work-intro.css" />
 </head>
-<body class="relative flex flex-col justify-between text-slate-200">
+<body class="has-work-frame relative flex flex-col justify-between text-slate-200">
+  <nav class="work-frame" aria-label="作品">
+    <a href="../">床へ</a>
+    <p><i>02</i> 呼吸とデジタル</p>
+  </nav>
+
+  <section class="work-intro" id="workIntro" data-work="breath">
+    <div class="work-stage">
+      <p class="work-kicker"><i>02</i> 作品</p>
+      <h1>呼吸とデジタル</h1>
+      <p class="work-en">Breath &amp; Digital</p>
+      <div class="work-motif" aria-hidden="true"></div>
+    </div>
+    <div class="work-copy">
+      <p class="work-lead">画面の言葉は粒子で置かれている。四秒吸い、六秒吐く。吐くあいだだけ文字がほどけ、煙のように上がる。息が止まると、およそ一秒で碑銘へ戻る。マイクが使えないときは、長押しが吐息になる。ゆっくりした息だけが、作品を動かす。</p>
+      <p class="work-remain"><b>残るもの</b>ほどけたあとに戻る碑銘。言葉は消えず、息のあいだだけ形を変える。</p>
+      <ol class="work-steps">
+        <li><i>01</i><span>リングが広がるあいだ、吸う。</span></li>
+        <li><i>02</i><span>吐く側になったら、マイクへゆっくり息を送る。または「吐く」を長押しする。</span></li>
+        <li><i>03</i><span>文字がほどけるのを見て、手を離し、戻るのを待つ。</span></li>
+      </ol>
+    </div>
+    <div class="work-dock">
+      <button type="button" class="work-enter">はじめる</button>
+      <p class="work-note">マイク、または長押し。外部サーバーは使わない。</p>
+    </div>
+  </section>
 
   <!-- Ambient Light Backdrop -->
   <div class="ambient-overlay"></div>
@@ -660,5 +688,6 @@
       animate(performance.now());
     });
   </script>
+  <script src="../work-intro.js"></script>
 </body>
 </html>

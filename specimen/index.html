@@ -284,20 +284,39 @@
       border-color: var(--gold-soft);
     }
   </style>
+  <link rel="stylesheet" href="../work-frame.css" />
+  <link rel="stylesheet" href="../work-intro.css" />
 </head>
-<body>
+<body class="has-work-frame">
+  <nav class="work-frame" aria-label="作品">
+    <a href="../">床へ</a>
+    <p><i>01</i> 息の標本</p>
+  </nav>
 
   <!-- Live Interactive Temple Canvas -->
   <canvas id="mainCanvas"></canvas>
 
   <!-- Entry Overlay -->
-  <div id="titleScreen" class="fade-screen">
-    <p class="title-en">Specimen of Breath — Daibutsu</p>
-    <h1 class="title-ja">息の標本</h1>
-    <p class="title-sub">大仏・円相</p>
-    <button id="startBtn" type="button" class="pill-btn">はじめる</button>
-    <p class="hint-line">イヤホン推奨 ／ 画面に長く触れて、そっと離す</p>
-    <p class="hint-line" style="margin-top: 14px;"><a href="../" style="color: inherit; text-decoration: none; letter-spacing: 0.2em;">作品一覧</a></p>
+  <div id="titleScreen" class="fade-screen work-intro" data-work="specimen">
+    <div class="work-stage">
+      <p class="work-kicker"><i>01</i> 作品</p>
+      <h1>息の標本</h1>
+      <p class="work-en">Specimen of Breath</p>
+      <div class="work-motif" aria-hidden="true"></div>
+    </div>
+    <div class="work-copy">
+      <p class="work-lead">画面に長く触れて、息を吸う。そっと離して、息を吐く。八つの息が重なると、円相が現れ、和紙の標本として残る。大仏の前で、呼吸だけが痕跡になる。画面は指の滞在を待つ。身体のいちばん静かな運動が、界面になる。</p>
+      <p class="work-remain"><b>残るもの</b>円相と、八息の時間。呼吸が終わったあとに、和紙だけが残る。</p>
+      <ol class="work-steps">
+        <li><i>01</i><span>画面に長く触れて、息を吸う。</span></li>
+        <li><i>02</i><span>そっと離して、息を吐く。</span></li>
+        <li><i>03</i><span>八息のあと、円相を標本にする。</span></li>
+      </ol>
+    </div>
+    <div class="work-dock">
+      <button id="startBtn" type="button" class="work-enter">はじめる</button>
+      <p class="work-note">イヤホン推奨。画面に長く触れて、そっと離す。</p>
+    </div>
   </div>
 
   <!-- Minimalist Zero-Text Active HUD -->
@@ -1116,5 +1135,6 @@
   requestAnimationFrame(renderLoop);
 })();
 </script>
+  <script src="../work-intro.js"></script>
 </body>
 </html>

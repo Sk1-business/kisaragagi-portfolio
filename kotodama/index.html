@@ -123,34 +123,36 @@
       background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 214, 170, 0.35);
     }
   </style>
+  <link rel="stylesheet" href="../work-frame.css" />
+  <link rel="stylesheet" href="../work-intro.css" />
 </head>
-<body>
+<body class="has-work-frame">
+  <nav class="work-frame" aria-label="作品">
+    <a href="../">床へ</a>
+    <p><i>05</i> 言霊ランタン</p>
+  </nav>
   <canvas id="art-canvas"></canvas>
 
-  <div id="start-screen" class="fade-transition">
-    <div>
-      <p class="eyebrow">言葉を灯に変える</p>
+  <div id="start-screen" class="fade-transition work-intro" data-work="kotodama">
+    <div class="work-stage">
+      <p class="work-kicker"><i>05</i> 作品</p>
       <h1>言霊ランタン</h1>
-      <p class="en">KOTODAMA LANTERN</p>
+      <p class="work-en">Kotodama Lantern</p>
+      <div class="work-motif" aria-hidden="true"></div>
     </div>
-    <div class="mid">
-      <svg class="lantern-mark" viewBox="0 0 64 88" fill="none" stroke="rgba(253, 230, 138, 0.8)" stroke-width="1.2">
-        <path d="M22 14 H42 L46 22 H18 L22 14 Z" />
-        <path d="M26 14 C26 8, 38 8, 38 14" />
-        <rect x="16" y="22" width="32" height="52" rx="8" />
-        <path d="M14 74 H50 L46 80 H18 L14 74 Z" />
-        <circle cx="32" cy="50" r="7" fill="rgba(251, 191, 36, 0.2)" stroke="rgba(252, 211, 77, 0.9)" />
-        <path d="M32 39 C35 45, 36 49, 32 54 C28 49, 29 45, 32 39 Z" fill="rgba(253, 230, 138, 0.7)" stroke="none" />
-      </svg>
-      <p class="poem">
-        溢れかえる言葉と通知を、<br>
-        この画面で灯して。<br>
-        <span>息を吹きかけるか、優しく揺らすと<br>文字は燃え尽き、静かな灯りに変わります。</span>
-      </p>
-      <button id="start-btn" class="glass-btn glow-pulse" type="button">灯りをともす</button>
-      <p class="sensor-note">※ マイク・モーションセンサーを使用します<br>（未許可でも画面タッチで体験できます）</p>
+    <div class="work-copy">
+      <p class="work-lead">溢れかえる言葉と通知を、この画面で灯す。息を吹きかけるか、端末を優しく揺らすと、文字は燃え、静かな灯りに変わる。置いた言葉は、しばらく残る。冷たい通知を、身体の近くへ戻すための灯である。マイクやセンサーがなくても、画面のタッチで体験できる。</p>
+      <p class="work-remain"><b>残るもの</b>灯と、置いた言葉。文字は燃え、灯りだけが画面に残る。</p>
+      <ol class="work-steps">
+        <li><i>01</i><span>灯りをともす。</span></li>
+        <li><i>02</i><span>やさしい言葉を置く。</span></li>
+        <li><i>03</i><span>息、揺れ、または指で、文字を灯に変える。</span></li>
+      </ol>
     </div>
-    <div class="hand-note">息でも、指先でも、揺れでも</div>
+    <div class="work-dock">
+      <button id="start-btn" type="button" class="work-enter">灯りをともす</button>
+      <p class="work-note">マイクとモーションセンサーを使う。未許可でもタッチで体験できる。</p>
+    </div>
   </div>
 
   <div id="guide-overlay" class="fade-transition">
@@ -735,5 +737,6 @@
     if (document.readyState === "complete") requestAnimationFrame(animate);
     else window.addEventListener("load", () => requestAnimationFrame(animate));
   </script>
+  <script src="../work-intro.js"></script>
 </body>
 </html>

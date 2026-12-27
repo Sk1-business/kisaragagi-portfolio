@@ -37,8 +37,36 @@
     }
     button { font: inherit; color: inherit; background: transparent; cursor: pointer; }
   </style>
+  <link rel="stylesheet" href="../work-frame.css" />
+  <link rel="stylesheet" href="../work-intro.css" />
 </head>
-<body>
+<body class="has-work-frame">
+  <nav class="work-frame" aria-label="作品">
+    <a href="../">床へ</a>
+    <p><i>04</i> 潮汐の翻訳者</p>
+  </nav>
+
+  <section class="work-intro" id="workIntro" data-work="tide">
+    <div class="work-stage">
+      <p class="work-kicker"><i>04</i> 作品</p>
+      <h1>潮汐の翻訳者</h1>
+      <p class="work-en">Tide Translator</p>
+      <div class="work-motif" aria-hidden="true"></div>
+    </div>
+    <div class="work-copy">
+      <p class="work-lead">河口湖、山中湖、釜無川、富士川。山梨の場所を選ぶと、気温や降水、川なら流量が文字になる。水がその数字を読み、消す。画面に残るのは水の動きだけである。数字は届かないこともある。そのときも、水だけが来る。指で触れても、文字は流れる。</p>
+      <p class="work-remain"><b>残るもの</b>水の動き。翻訳は画面にも記録にも残らない。</p>
+      <ol class="work-steps">
+        <li><i>01</i><span>場所を選ぶ。</span></li>
+        <li><i>02</i><span>実況が文字になるのを見る。</span></li>
+        <li><i>03</i><span>水が来るのを待つ。指で触れてもよい。</span></li>
+      </ol>
+    </div>
+    <div class="work-dock">
+      <button type="button" class="work-enter">はじめる</button>
+      <p class="work-note">気象と流量は公開データ。翻訳は保存しない。</p>
+    </div>
+  </section>
   <canvas id="tide"></canvas>
   <div class="spots" id="spots"></div>
   <p class="note" id="note">山梨の数字を、水が読む前に</p>
@@ -224,5 +252,6 @@
     loop();
     setInterval(() => load(place), 10 * 60 * 1000);
   </script>
+  <script src="../work-intro.js"></script>
 </body>
 </html>

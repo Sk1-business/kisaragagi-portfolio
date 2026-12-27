@@ -1,0 +1,87 @@
+.work-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: max(8px, env(safe-area-inset-top)) 16px 8px;
+  background: rgba(11, 12, 14, 0.96);
+  border-bottom: 1px solid rgba(236, 228, 210, 0.28);
+  color: #ece4d2;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+.work-frame a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(236, 228, 210, 0.28);
+  color: #ece4d2;
+  text-decoration: none;
+  letter-spacing: 0.16em;
+}
+
+.work-frame a:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
+}
+
+.work-frame p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 1.0625rem;
+  letter-spacing: 0.08em;
+}
+
+.work-frame i {
+  font-style: normal;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+  color: #ece4d2;
+}
+
+body.has-work-frame {
+  padding-top: 64px;
+}
+
+body.has-work-frame .spots {
+  top: calc(64px + env(safe-area-inset-top));
+}
+
+body.has-work-frame .ui-layer {
+  padding-top: calc(64px + env(safe-area-inset-top));
+}
+
+body.has-work-frame header.topbar {
+  padding-top: calc(64px + env(safe-area-inset-top));
+}
+
+body.has-work-frame .hud {
+  padding-top: calc(64px + env(safe-area-inset-top));
+}
+
+@media (min-width: 600px) {
+  .work-frame {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .work-frame {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+}

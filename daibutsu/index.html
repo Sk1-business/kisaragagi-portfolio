@@ -132,16 +132,36 @@
       .lead { letter-spacing: 0.04em; }
     }
   </style>
+  <link rel="stylesheet" href="../work-frame.css" />
+  <link rel="stylesheet" href="../work-intro.css" />
 </head>
-<body>
+<body class="has-work-frame">
+  <nav class="work-frame" aria-label="作品">
+    <a href="../">床へ</a>
+    <p><i>06</i> 大仏</p>
+  </nav>
   <canvas id="hall" aria-hidden="true"></canvas>
 
-  <div id="title" class="screen">
-    <p class="kicker">KISARAGI</p>
-    <h1>大仏</h1>
-    <p class="lead">像の前に坐る。触れているあいだ、胸が満ちる。離すと、堂に残る。</p>
-    <button id="start" type="button">坐る</button>
-    <a class="back" href="../">作品一覧</a>
+  <div id="title" class="screen work-intro" data-work="daibutsu">
+    <div class="work-stage">
+      <p class="work-kicker"><i>06</i> 作品</p>
+      <h1>大仏</h1>
+      <p class="work-en">Daibutsu</p>
+      <div class="work-motif" aria-hidden="true"></div>
+    </div>
+    <div class="work-copy">
+      <p class="work-lead">像の前に坐る。画面に触れているあいだ、胸が満ちる。離すと、その息は堂に残る。坐った回数だけ、堂の空気が変わる。坐っている時間そのものが作品になる。触れているあいだだけ、胸が満ちる。</p>
+      <p class="work-remain"><b>残るもの</b>堂に残った息。坐った回数だけ、空気が変わる。</p>
+      <ol class="work-steps">
+        <li><i>01</i><span>坐る。</span></li>
+        <li><i>02</i><span>画面にふれて、息を合わせる。</span></li>
+        <li><i>03</i><span>離して、堂に残す。</span></li>
+      </ol>
+    </div>
+    <div class="work-dock">
+      <button id="start" type="button" class="work-enter">坐る</button>
+      <p class="work-note">触れているあいだだけ、胸が満ちる。</p>
+    </div>
   </div>
 
   <div id="hud" class="hud hidden">
@@ -151,7 +171,6 @@
     </div>
     <div class="hud-bottom">
       <p id="prompt">画面にふれて、息を合わせる</p>
-      <a class="back" href="../">一覧</a>
     </div>
   </div>
 
@@ -346,5 +365,6 @@
     resize();
     requestAnimationFrame(frame);
   </script>
+  <script src="../work-intro.js"></script>
 </body>
 </html>

@@ -1,0 +1,351 @@
+.work-intro,
+#titleScreen.work-intro,
+#start-screen.work-intro,
+#title.work-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: max-content max-content max-content;
+  align-content: start;
+  align-items: start;
+  justify-content: stretch;
+  justify-items: stretch;
+  gap: 24px;
+  min-height: 100dvh;
+  padding: calc(80px + env(safe-area-inset-top)) 16px 0;
+  background-color: #0b0c0e;
+  background-image:
+    linear-gradient(rgba(236, 228, 210, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 228, 210, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: #ece4d2;
+  text-align: left;
+}
+
+.work-intro[hidden],
+.work-intro.hidden-soft,
+.work-intro.hidden,
+.work-intro.is-gone,
+#titleScreen.work-intro.hidden-soft,
+#title.work-intro.hidden {
+  display: none !important;
+}
+
+.work-stage,
+.work-copy,
+.work-dock {
+  align-self: start;
+  height: auto;
+  min-height: 0;
+}
+
+.work-stage {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.work-kicker {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: #b7b1a4;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+}
+
+.work-kicker i {
+  font-style: normal;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: #ece4d2;
+}
+
+.work-intro h1 {
+  margin: 0;
+  max-width: 12em;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: clamp(2.125rem, 8vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  color: #ece4d2;
+  text-shadow: none;
+}
+
+.work-en {
+  margin: 0;
+  color: #b7b1a4;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.2em;
+}
+
+.work-motif {
+  position: relative;
+  width: 12rem;
+  height: 12rem;
+  margin-top: 16px;
+  border: 1px solid rgba(236, 228, 210, 0.28);
+  background: #14161a;
+  overflow: hidden;
+}
+
+.work-copy {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  width: min(36rem, 100%);
+}
+
+.work-lead,
+.work-remain {
+  margin: 0;
+  max-width: 36rem;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: #ece4d2;
+}
+
+.work-remain {
+  padding: 16px;
+  border-left: 1px solid rgba(236, 228, 210, 0.28);
+  color: #b7b1a4;
+}
+
+.work-remain b {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  color: #ece4d2;
+}
+
+.work-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+
+.work-steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 16px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 16px;
+  border: 1px solid rgba(236, 228, 210, 0.28);
+  background: #14161a;
+}
+
+.work-steps i {
+  font-style: normal;
+  font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+  color: #ece4d2;
+}
+
+.work-steps span {
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  color: #ece4d2;
+}
+
+.work-dock {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
+}
+
+.work-enter {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0 24px;
+  border: 1px solid #ece4d2;
+  border-radius: 0;
+  background: #ece4d2;
+  color: #0b0c0e;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 1.0625rem;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+
+.work-enter:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
+}
+
+.work-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #b7b1a4;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  letter-spacing: 0.08em;
+}
+
+.work-intro[data-work="specimen"] .work-motif::before {
+  content: "";
+  position: absolute;
+  inset: 24px;
+  border: 2px solid #ece4d2;
+  border-radius: 50%;
+  border-right-color: transparent;
+  transform: rotate(-24deg);
+}
+
+.work-intro[data-work="breath"] .work-motif {
+  background-image:
+    radial-gradient(circle at 24% 32%, #ece4d2 0 2px, transparent 3px),
+    radial-gradient(circle at 48% 24%, #ece4d2 0 2px, transparent 3px),
+    radial-gradient(circle at 72% 40%, #ece4d2 0 2px, transparent 3px),
+    radial-gradient(circle at 32% 64%, #b7b1a4 0 2px, transparent 3px),
+    radial-gradient(circle at 64% 72%, #ece4d2 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 56%, #b7b1a4 0 2px, transparent 3px);
+}
+
+.work-intro[data-work="tact"] .work-motif {
+  background:
+    radial-gradient(circle at 50% 56%, rgba(232, 176, 96, 0.72) 0 24%, transparent 56%),
+    #14161a;
+}
+
+.work-intro[data-work="tide"] .work-motif {
+  background-image:
+    linear-gradient(rgba(140, 176, 196, 0.48) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 176, 196, 0.16) 1px, transparent 1px);
+  background-size: 100% 16px, 16px 100%;
+}
+
+.work-intro[data-work="kotodama"] .work-motif::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 48px;
+  height: 80px;
+  transform: translateX(-50%);
+  border: 1px solid #ece4d2;
+  background: radial-gradient(circle at 50% 64%, rgba(232, 176, 96, 0.8), transparent 64%);
+}
+
+.work-intro[data-work="daibutsu"] .work-motif::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: 64px;
+  height: 80px;
+  transform: translateX(-50%);
+  border-radius: 32px 32px 8px 8px;
+  background: #ece4d2;
+}
+
+.work-intro[data-work="daibutsu"] .work-motif::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 80px;
+  width: 32px;
+  height: 32px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #ece4d2;
+}
+
+.work-intro[data-work="slot"] .work-motif {
+  background-image:
+    linear-gradient(rgba(236, 228, 210, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 228, 210, 0.28) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.work-intro[data-work="slot"] .work-motif::before {
+  content: "";
+  position: absolute;
+  left: 48px;
+  top: 48px;
+  width: 48px;
+  height: 48px;
+  background: #ece4d2;
+}
+
+@media (min-width: 600px) {
+  .work-intro,
+  #titleScreen.work-intro,
+  #start-screen.work-intro,
+  #title.work-intro {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 960px) {
+  .work-intro,
+  #titleScreen.work-intro,
+  #start-screen.work-intro,
+  #title.work-intro {
+    grid-template-columns: minmax(20rem, 1fr) minmax(24rem, 36rem);
+    grid-template-rows: auto auto;
+    column-gap: 48px;
+    row-gap: 24px;
+    align-content: start;
+  }
+
+  .work-stage {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .work-copy {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .work-dock {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .work-motif {
+    width: 16rem;
+    height: 16rem;
+    margin-top: 32px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .work-intro,
+  #titleScreen.work-intro,
+  #start-screen.work-intro,
+  #title.work-intro {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+}

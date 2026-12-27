@@ -247,8 +247,36 @@
       transform: scale(1.4);
     }
   </style>
+  <link rel="stylesheet" href="../work-frame.css" />
+  <link rel="stylesheet" href="../work-intro.css" />
 </head>
-<body>
+<body class="has-work-frame">
+  <nav class="work-frame" aria-label="作品">
+    <a href="../">床へ</a>
+    <p><i>03</i> ブラインド・タクト</p>
+  </nav>
+
+  <section class="work-intro" id="workIntro" data-work="tact">
+    <div class="work-stage">
+      <p class="work-kicker"><i>03</i> 作品</p>
+      <h1>ブラインド・タクト</h1>
+      <p class="work-en">Blind Tact</p>
+      <div class="work-motif" aria-hidden="true"></div>
+    </div>
+    <div class="work-copy">
+      <p class="work-lead">指をゆっくり重ね、そこに留まると、画面の奥から琥珀色の熱が満ちてくる。この作品は、満たされる感じに触覚を寄せている。ゆっくり触れていること自体が光になる。イヤホンをつけると、留まった瞬間だけ低い和音が鳴る。留まっている時間が、作品になる。</p>
+      <p class="work-remain"><b>残るもの</b>あたたかさと、残照。探した軌跡より、置いたままの時間が残る。</p>
+      <ol class="work-steps">
+        <li><i>01</i><span>画面に指を置く。</span></li>
+        <li><i>02</i><span>離さず、急がずに待つ。</span></li>
+        <li><i>03</i><span>あたたかさが満ちたら、残照を残せる。</span></li>
+      </ol>
+    </div>
+    <div class="work-dock">
+      <button type="button" class="work-enter">はじめる</button>
+      <p class="work-note">留まっている時間が、作品になる。</p>
+    </div>
+  </section>
 
   <!-- Fullscreen art canvas -->
   <canvas id="artCanvas"></canvas>
@@ -910,5 +938,6 @@
       requestAnimationFrame(render);
     };
   </script>
+  <script src="../work-intro.js"></script>
 </body>
 </html>
